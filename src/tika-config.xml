@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<properties>
+    <service-loader dynamic="true"/>
+    <service-loader loadErrorHandler="IGNORE"/>
+    <detectors>
+        <detector class="org.apache.tika.mime.MimeTypes"/>
+    </detectors>
+
+    <parsers>
+        <!-- Use a parser for PDF -->
+        <parser class="org.apache.tika.parser.pdf.PDFParser">
+            <mime>application/pdf</mime>
+        </parser>
+        <parser-exclude class="org.apache.tika.parser.sentiment.SentimentAnalysisParser"/>
+    </parsers>
+</properties>
