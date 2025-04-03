@@ -1,4 +1,5 @@
 import org.json.simple.JSONArray;
+import v2.Resume;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -35,6 +36,9 @@ public class ZipExtractor {
 
         }
 
+    }
+    public Hashtable<String, Resume> getResumes(){
+        return this.resumes;
     }
     public int writeToFile() throws IOException {
         FileWriter myWriter = new FileWriter(this.fileName);

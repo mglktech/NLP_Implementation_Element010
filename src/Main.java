@@ -1,154 +1,130 @@
-import opennlp.tools.tokenize.Tokenizer;
-import opennlp.tools.tokenize.TokenizerME;
-import opennlp.tools.tokenize.TokenizerModel;
-import opennlp.tools.util.Span;
-import v2.JobDescription;
-import v2.JobDescriptionsReader;
-import v2.SkillSentence;
+import v2.Corpus;
+import v2.Resume;
+
 import java.io.*;
 import java.util.*;
 
+import static java.lang.Math.log10;
 
-//public class Main {
-//    public static void main(String[] args) {
-//        Detector detector = new DefaultDetector();
-//        Metadata metadata = new Metadata();
-//        File f  = new File("C:/Users/mrmic/OneDrive/Documents/Requirements.docx");
+public class Main {
+//    public static Hashtable<String, Resume> extract(String src) {
+//        ZipExtractor ze = new ZipExtractor(src);
 //        try {
-//            InputStream is = new BufferedInputStream(new FileInputStream(f));
-//            System.out.println(is);
-//            MediaType mediaType = detector.detect(is, metadata);
-//            String str = mediaType.toString();
-//            System.out.println(str);
-//            AutoDetectParser p = new AutoDetectParser();
-//            ParseContext context = new ParseContext();
-//            BodyContentHandler handler = new BodyContentHandler();
-//            p.parse(is,handler, metadata, context);
-//            System.out.println(handler.toString());
-//        } catch(Exception e) {
+//            ze.extract();
+//            ze.writeToFile();
+//        } catch (IOException e) {
+//            System.out.println("Error extracting zip file " + src + ": " + e.getMessage());
+//        }
+//        return ze.getResumes();
+//    }
+
+
+//    public static void tf_idf(Hashtable<String, Resume> resumes) {
+//        int outer_counter = 0;
+//        int max = resumes.size();
+//        Hashtable<String, Integer> tokenFrequency = new Hashtable<>();
+//        Hashtable<String, Integer> tokenDocumentFrequency = new Hashtable<>();
+//        for (Resume r : resumes.values()) {
+//            r.getSentences(); // make sure
+//            Hashtable<String, Integer> r_tokenFrequency = r.getTokenFrequency(); // inner hash table for the resumes
+//            // token frequency
+//            for (String token : r_tokenFrequency.keySet()) {
+//                if (tokenFrequency.containsKey(token)) {
+//                    tokenFrequency.put(token, tokenFrequency.get(token) + r_tokenFrequency.get(token));
+//                } else {
+//                    tokenFrequency.put(token, r_tokenFrequency.get(token));
+//                }
+//            }
+//            for (String token : r_tokenFrequency.keySet()) {  // Populate the token Document Frequency
+//                if (tokenDocumentFrequency.containsKey(token)) {
+//                    tokenDocumentFrequency.put(token, tokenDocumentFrequency.get(token) + 1);
+//                } else {
+//                    tokenDocumentFrequency.put(token, 1);
+//                }
+//            }
+//
+//        }
+//
+//
+//    }
+
+
+//    public static void Initialize() {
+//        Hashtable<String, Resume> resumes = extract("./src/archives/archive.zip");
+//        int c = 0;
+//        int max = resumes.size();
+//        Hashtable<String, Integer> tokenDocumentFrequency = new Hashtable<>();
+//        // count the number of documents that contain this token.
+//        for (Resume r : resumes.values()) {
+//            c += 1;
+//            System.out.print("[" + c + "/" + max + "] Extracting information from " + r.file_path + "...                \r");
+//
+//            Set<String> tokenSet = r.getTokenFrequency().keySet();
+//            for (String token : tokenSet) {  // Populate the token Document Frequency
+//                if (tokenDocumentFrequency.containsKey(token)) {
+//                    tokenDocumentFrequency.put(token, tokenDocumentFrequency.get(token) + 1);
+//                } else {
+//                    tokenDocumentFrequency.put(token, 1);
+//                }
+//            }
+//
+//        }
+//        int filter_count = 0;
+//        File f = new File("./src/temp/tf_idf.csv");
+//
+//        if (!f.exists()) {
+//            try {
+//                f.createNewFile();
+//
+//
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//                return;
+//            }
+//        }
+//        try {
+//            FileWriter fw = new FileWriter(f);
+//            StringBuilder fileData = new StringBuilder();
+//            for (String s : tokenFrequency.keySet()) {
+//
+//                // Frequency for
+//                // TF-IDF
+//
+//                if (s == null) continue;
+//                if (tokenDocumentFrequency.get(s) < (double) max / 100) {
+//                    continue;
+//                    // if the token is found in less than 1% of all documents, ignore it
+//                }
+//                double dampened_freq = log10((tokenFrequency.get(s)) + 1); // the Term Frequency
+//                double inverseDocumentFrequency = log10(((double) max / tokenDocumentFrequency.get(s)) + 1);
+//                double tf_idf = ((dampened_freq * inverseDocumentFrequency));
+//                // TF-IDF rounded to two decimal places
+//                filter_count += 1;
+//                System.out.println(s + " > " + tf_idf);
+//                String output = s + "||" + dampened_freq + "||" + inverseDocumentFrequency + "||" + tf_idf + "\r\n";
+//                fileData.append(output);
+//                // Token count before >10: 41218
+//                // Token count >10: 7307
+//                // Token count Threshold 1%:
+//                // log10 the output as it encapsulates the entire corpus
+//            }
+//            fw.write(fileData.toString());
+//            fw.flush();
+//            fw.close();
+//
+//
+//        } catch (IOException e) {
 //            e.printStackTrace();
 //        }
 //
 //
+//        System.out.println("Total tokens: " + filter_count);
 //
 //    }
-//}
 
-// public static  void main(String[] args) throws IOException, ParseException {
-//        //extract("src/archives/archive.zip");
-//        JSONArray Resumes = Resume.load();
-//        System.out.println(Resumes.size());
-//        PatternReader pr = new PatternReader();
-//        try (InputStream modelIn = new FileInputStream("./src/langModel.bin")) {
-//             TokenizerModel model = new TokenizerModel(modelIn);
-//             SimpleTokenizer stokenizer = SimpleTokenizer.INSTANCE;
-//             TokenizerME tokenizer = new TokenizerME(model);
-//             JSONObject one = (JSONObject) Resumes.getFirst();
-//             String text = (String) one.get("text");
-//             String[] tokens = stokenizer.tokenize(text);
-//             System.out.println(Arrays.toString(tokens));
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//    }
-
-public class Main {
-    public static void extract(String src) {
-        Hashtable<String,Resume> resumes = new Hashtable();
-        ZipExtractor ze = new ZipExtractor(src);
-        try {
-            ze.extract();
-            ze.writeToFile();
-        }
-        catch(IOException e) {
-            System.out.println("Error extracting zip file "+src+": "+e.getMessage());
-        }
-    }
-    public static void TokenizeSkillset(JobDescriptionsReader reader) throws IOException{
-        TokenizeSkillset(reader,reader.jobDescriptions.size());
-    }
-    public static void TokenizeSkillset(JobDescriptionsReader reader, int limit) throws IOException{
-        int counter = 0;
-        int startingPos = 1;
-        int endPos;
-        List<SkillSentence> SkillSentences = new ArrayList<>();
-        for(JobDescription jobDescription : reader.jobDescriptions) {
-            counter+=1;
-            if(counter > limit) {break;}
-            endPos = counter;
-            System.out.print("Adding Skills... ("+counter+"/"+limit+"["+Math.round(((double)counter / (double)limit)*100)+"%]) \r");
-            //skill_data.append(jobDescription.skills + "\n");
-            //skillset.addTokens(tokens);
-            // Save the sentences to a file and write to it every 1000 sentences.
-            SkillSentence s = new SkillSentence(jobDescription.skills);
-            SkillSentences.add(s);
-            if(counter % 10000 == 0 || counter == limit) {
-                // Save sentences.json
-                // sentences_1.bin
-                // sentences_2.bin each 100mb big?
-                File file = new File("./src/temp/key_skill_sentences_"+startingPos+"-"+endPos+".bin");
-                if(file.exists()) {
-                    SkillSentences = new ArrayList<>();
-                    startingPos = endPos;
-                    continue;
-                }
-                //FileWriter fw = new FileWriter(file);
-                FileOutputStream fos = new FileOutputStream(file);
-                ObjectOutputStream oos = new ObjectOutputStream(fos);
-                oos.writeObject(SkillSentences);
-                oos.flush();
-                oos.close();
-                fos.close();
-                SkillSentences = new ArrayList<>();
-                startingPos = endPos;
-
-            }
-        } // save / load skillset.java
-        System.out.println("\nDone!");
-
-
-
-    }
-    public static List<SkillSentence> loadTokenizedSkillset() throws IOException, ClassNotFoundException {
-        return loadTokenizedSkillset(-1);
-    }
-    public static List<SkillSentence> loadTokenizedSkillset(int count) throws IOException, ClassNotFoundException {
-        List<SkillSentence> final_sentences = new ArrayList<SkillSentence>();
-        File folder = new File("./src/temp/");
-        File[] listOfFiles = folder.listFiles();
-        int c = 0;
-        for(File file : listOfFiles) {
-            if(c >= count && count != -1) continue;
-            List<SkillSentence> sentences;
-            System.out.print("Reading "+file.getName()+" \r");
-            FileInputStream fis = new FileInputStream(file);
-            ObjectInputStream ois = new ObjectInputStream(fis);
-            sentences = (ArrayList<SkillSentence>) ois.readObject();
-            final_sentences.addAll(sentences);
-            c+=1;
-        }
-        System.out.println("all Sentences: "+final_sentences.size());
-        return final_sentences;
-    }
-    public static void main(String[] args) throws IOException, ClassNotFoundException {
-        TokenizeSkillset(new JobDescriptionsReader(),1000);
-        List<SkillSentence> skillSentences = loadTokenizedSkillset();
-        for(int i=0;i<skillSentences.size();i++) {
-            System.out.print("Part of Speech Tagging... ("+i+"/"+skillSentences.size()+") \r");
-            skillSentences.get(i).POSTag();
-            skillSentences.get(i).Lemmatize();
-            skillSentences.get(i).Chunk();
-        }
-        SkillSentence s = skillSentences.get(1);
-        for(int i=0; i<s.tokens.length;i++) {
-            System.out.print(s.tokens[i] + " : ");
-            System.out.print(s.posTags[i] + " | ");
-            System.out.print(s.chunks[i] + " | ");
-            System.out.println(s.lemmas[i]);
-        }
-
-
-
+    public static void main(String[] args) {
+            Corpus corpus = new Corpus();
+            corpus.Import("./src/archives/archive.zip");
     }
 
 }
