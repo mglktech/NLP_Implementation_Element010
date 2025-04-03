@@ -1,16 +1,18 @@
 package v2;
-
-import java.io.IOException;
-import java.io.InputStream;
+// v2.Corpus@6ccfce5a
+import java.io.*;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Set;
+import java.util.Timer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-
 import static java.lang.Math.log10;
 
-public class Corpus {
+
+public class Corpus implements Serializable {
    // extracts the Resumes
     // Extracts information from the resumes
     // Holds various corpora variables such as a token frequency table
@@ -18,17 +20,32 @@ public class Corpus {
     // Holds algorithms for working out Token Frequency, Inverse Document Frequency.
     // is what links tokens to their source resumes.
     // saves and loads its own data from binary files.
-
+    private Hashtable<String, Resume> resumes; // active table of documents
     private Hashtable<String, Integer> lemmaFrequency; // how often the lemma comes up across all documents
     private Hashtable<String, Integer> lemmaDocumentFrequency; // how many documents contain the lemma
     private Hashtable<String, Double> tf_idf_scores;
+
+    /**
+     * Find the Term Frequency from a given counted Lemma Frequency
+     * @param lemmaFrequency
+     * the amount of times this lemma is found in the entire corpus
+     * @return The Term Frequency for the given Lemma Frequency
+     */
     private double termFrequency(double lemmaFrequency) {
         return log10(lemmaFrequency + 1);
     }
+
+    /**
+     * Calculate the Inverse Document Frequency for the given document frequency over the entire corpus.
+     * @param documentFrequency
+     * how many documents the lemma is contained in
+     * @return
+     * the IDF value for that lemma
+     */
     private double inverseDocumentFrequency(double documentFrequency) {
         return log10((this.getSize() / documentFrequency) + 1);
     }
-    private Hashtable<String, Resume> resumes; // active table of documents
+
 
     public Corpus() {
         // new corpus instance
@@ -54,6 +71,21 @@ public class Corpus {
         }
         this.extract(directory);
         this.getTfIdfScores();
+    }
+
+    /**
+     * TF_IDF is a ranking method used to collect the meaningfulness of certain words
+     * @param lemma
+     * The lemmatized token
+     * @return a double-precision floating-point value representing the value of the given lemma under this specific
+     * corpus.
+     */
+    public double Tf_Idf(String lemma) {
+        double lf = this.lemmaFrequency.get(lemma);
+        double ldf = this.lemmaDocumentFrequency.get(lemma);
+        double tf = termFrequency(lf);
+        double idf = inverseDocumentFrequency(ldf);
+        return tf * idf;
     }
 
     /**
@@ -89,14 +121,17 @@ public class Corpus {
 
     }
 
+    /**
+     * Refresh the lemma frequency across the entire corpus
+     */
     private void getFrequencies() {
         this.lemmaFrequency = new Hashtable<>();
         this.lemmaDocumentFrequency = new Hashtable<>();
         int counter = 0;
         for (Resume r : this.resumes.values()) {
             counter+=1;
+            System.out.print("\r["+counter+"/"+this.resumes.size()+"]"+" Tokenizing " + r.file_path);
             r.getSentences();
-            System.out.print("\r["+counter+"/"+this.resumes.size()+"]"+" Extracting " + r.file_path);
             Hashtable<String,Integer> lemmaFreq = r.getLemmaFrequencyTable();
             Set<String> tokenSet = lemmaFreq.keySet();
             for(String token : tokenSet) {
@@ -120,6 +155,11 @@ public class Corpus {
         }
 
     }
+
+
+    /**
+     * Calculate the TF-IDF score table tf_idf_scores.
+     */
     private void getTfIdfScores() {
         this.tf_idf_scores = new Hashtable<>();
         this.getFrequencies(); // get a fresh set of frequencies for this.
@@ -132,5 +172,44 @@ public class Corpus {
             this.tf_idf_scores.put(lemma, tf_idf);
         }
     }
+    /**
+     * Save the file
+     */
+    public void save() {
+        try {
+            File directory = new File("./src/bin/");
+            if (! directory.exists()){
+                directory.mkdirs();
+                // If you require it to make the entire directory path including parents,
+                // use directory.mkdirs(); here instead.
+            }
 
+            File file = new File("./src/bin/corpus.dat");
+            FileOutputStream fos = new FileOutputStream(file);
+            ObjectOutputStream oos = new ObjectOutputStream(fos);
+            oos.writeObject(this);
+            oos.close();
+        }
+        catch(Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    /**
+     * Load an existing instance of the class
+     * @return an existing instance of the class from /src/bin/corpus.dat
+     */
+    public static Corpus load() throws IOException, ClassNotFoundException {
+            System.out.println("Loading Corpus...");
+            Instant before = Instant.now();
+            FileInputStream fis = new FileInputStream("./src/bin/corpus.dat");
+            ObjectInputStream ois = new ObjectInputStream(fis);
+            Corpus c = (Corpus) ois.readObject();
+            Instant after = Instant.now();
+            System.out.println("Loaded Corpus in "+ Duration.between(before, after).toMillis()+" ms");
+            return c;
+
+
+    }
     }

@@ -2,10 +2,11 @@ package v2;
 
 import opennlp.tools.util.Span;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Token {
+public class Token implements Serializable {
     private CharSequence text;
     private Span tokenSpan;
     private String posTag;

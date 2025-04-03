@@ -18,21 +18,13 @@ import java.io.*;
 import java.util.*;
 
 // https://docs.oracle.com/javase/8/docs/api/java/util/zip/ZipFile.html'
-public class Resume {
+public class Resume implements Serializable{
     public String archive_name;
     public String file_path; // dir
     private String file_name;
     public String file_data; // text
     private Sentence[] sentences;
     private Hashtable<String,Integer> lemmaFrequency; //
-    public JSONObject encode() {
-        // Encode yourself into a JSON object
-        JSONObject encoded = new JSONObject();
-        encoded.put("archive_name",this.archive_name);
-        encoded.put("dir",this.file_path);
-        encoded.put("text",this.file_data);
-        return encoded;
-    }
     public String getFileName() {
         return this.file_name;
     }
@@ -68,29 +60,7 @@ public class Resume {
     public String getText() {
         return this.file_data;
     }
-    public JSONObject toJSON() {
-        return this.encode();
-    }
-    public static JSONArray load() throws IOException, ParseException {
-        String fileName = "./src/ZipExtractorContents.json";
-        File file = new File(fileName);
-        Scanner reader = new Scanner(file);
-        StringBuilder buffer = new StringBuilder();
-        while(reader.hasNextLine()) {
-            buffer.append(reader.nextLine());
-        }
-        JSONParser parser = new JSONParser();
-        JSONArray result = (JSONArray) parser.parse(String.valueOf(buffer));
-        return result;
-    }
-    // https://www.tutorialspoint.com/json/json_java_example.htm
-    public String toJsonString() throws IOException {
-        // encode; yourself into a JSON Object String representation
-        StringWriter sw = new StringWriter();
-        JSONObject encoded = this.encode();
-        encoded.writeJSONString(sw);
-        return sw.toString();
-    }
+
     private void parse(InputStream stream) {
         // Extract the contents of the file
         // return 0 if everything went well
@@ -98,7 +68,9 @@ public class Resume {
         try {
             BodyContentHandler handler = getBodyContentHandler(stream);
             this.file_data = handler.toString();
-            if(file_data.isEmpty()) throw new TikaException("File Data cannot be extracted from "+this.file_path); // throw an error if the parsing failed
+            if(file_data.isEmpty()) throw new TikaException(" < File Data cannot be extracted from "+this.file_path +
+                    " (Not a PDF file)");
+            // throw an error if the parsing failed
 
         }
         catch(IOException | SAXException | TikaException e) {
