@@ -18,7 +18,7 @@ import java.io.*;
 import java.util.*;
 
 // https://docs.oracle.com/javase/8/docs/api/java/util/zip/ZipFile.html'
-public class Resume implements Serializable{
+public class Resume {
     public String archive_name;
     public String file_path; // dir
     private String file_name;
@@ -27,6 +27,9 @@ public class Resume implements Serializable{
     private Hashtable<String,Integer> lemmaFrequency; //
     public String getFileName() {
         return this.file_name;
+    }
+    public S_Resume serialize() {
+        return new S_Resume(this);
     }
     public void getSentences() {
         if(this.sentences == null) {

@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Token implements Serializable {
+public class Token{
     private CharSequence text;
     private Span tokenSpan;
     private String posTag;

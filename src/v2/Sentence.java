@@ -22,7 +22,7 @@ import java.io.InputStream;
 import java.io.Serializable;
 import java.util.*;
 
-public class Sentence  implements Serializable {
+public class Sentence  {
     public String[] tokens;
     public String[] filteredLemmas;
     public Span[] tokenPositions;

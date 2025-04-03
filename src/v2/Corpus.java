@@ -1,5 +1,7 @@
 package v2;
 // v2.Corpus@6ccfce5a
+import org.apache.poi.ss.formula.functions.T;
+
 import java.io.*;
 import java.time.Duration;
 import java.time.Instant;
@@ -12,7 +14,7 @@ import java.util.zip.ZipFile;
 import static java.lang.Math.log10;
 
 
-public class Corpus implements Serializable {
+public class Corpus {
    // extracts the Resumes
     // Extracts information from the resumes
     // Holds various corpora variables such as a token frequency table
@@ -175,6 +177,13 @@ public class Corpus implements Serializable {
     /**
      * Save the file
      */
+    public S_Corpus serialize() {
+        Hashtable<String, S_Resume> resumes = new Hashtable<>();
+        for(String dir : this.resumes.keySet()) {
+            resumes.put(dir,this.resumes.get(dir).serialize()); // put it in the resumes
+        }
+        return new S_Corpus(resumes,this.lemmaFrequency,this.lemmaDocumentFrequency,this.tf_idf_scores);
+    }
     public void save() {
         try {
             File directory = new File("./src/bin/");
@@ -187,7 +196,7 @@ public class Corpus implements Serializable {
             File file = new File("./src/bin/corpus.dat");
             FileOutputStream fos = new FileOutputStream(file);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
-            oos.writeObject(this);
+            oos.writeObject(this.serialize());
             oos.close();
         }
         catch(Exception e) {
@@ -200,12 +209,12 @@ public class Corpus implements Serializable {
      * Load an existing instance of the class
      * @return an existing instance of the class from /src/bin/corpus.dat
      */
-    public static Corpus load() throws IOException, ClassNotFoundException {
+    public static S_Corpus load() throws IOException, ClassNotFoundException {
             System.out.println("Loading Corpus...");
             Instant before = Instant.now();
             FileInputStream fis = new FileInputStream("./src/bin/corpus.dat");
             ObjectInputStream ois = new ObjectInputStream(fis);
-            Corpus c = (Corpus) ois.readObject();
+            S_Corpus c = (S_Corpus) ois.readObject();
             Instant after = Instant.now();
             System.out.println("Loaded Corpus in "+ Duration.between(before, after).toMillis()+" ms");
             return c;
