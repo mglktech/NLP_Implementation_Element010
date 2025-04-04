@@ -13,7 +13,6 @@ import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.xml.sax.SAXException;
-
 import java.io.*;
 import java.util.*;
 
@@ -77,10 +76,10 @@ public class Resume {
 
         }
         catch(IOException | SAXException | TikaException e) {
-            System.out.println(e.getMessage());
+            Ui.println(e.getMessage(),false);
 
         }
-        //System.out.println(handler.toString());
+        //Ui.println(handler.toString());
     }
 
     private static @NotNull BodyContentHandler getBodyContentHandler(InputStream stream) throws TikaException, IOException, SAXException {

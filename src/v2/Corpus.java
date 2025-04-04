@@ -23,6 +23,7 @@ public class Corpus {
     // is what links tokens to their source resumes.
     // saves and loads its own data from binary files.
     private Hashtable<String, Resume> resumes; // active table of documents
+    private Hashtable<String, S_Resume> S_resumes;
     private Hashtable<String, Integer> lemmaFrequency; // how often the lemma comes up across all documents
     private Hashtable<String, Integer> lemmaDocumentFrequency; // how many documents contain the lemma
     private Hashtable<String, Double> tf_idf_scores;
@@ -48,7 +49,22 @@ public class Corpus {
         return log10((this.getSize() / documentFrequency) + 1);
     }
 
+    /**
+     * Load an existing serialized corpus
+     * @param corpus
+     * the existing serialized corpus structure
+     */
+    public Hashtable<String, S_Resume> getResumes() {
+        return this.S_resumes;
+    }
+    public Corpus(S_Corpus corpus) {
+        // load in a corpus with an existing data structure
+        this.S_resumes = corpus.resumes;
+        this.lemmaFrequency = corpus.lemmaFrequency;
+        this.lemmaDocumentFrequency = corpus.lemmaDocumentFrequency;
+        this.tf_idf_scores = corpus.tf_idf_scores;
 
+    }
     public Corpus() {
         // new corpus instance
     }
@@ -56,16 +72,19 @@ public class Corpus {
      * Get the amount of resumes in the corpus
      * @return The amount of resumes in the corpus
      */
-    public int getSize() {return resumes.size();}
-
+    public int getSize() {return S_resumes.size();}
+    public int getWordCount() {
+        return lemmaDocumentFrequency.size();
+    }
     /**
      *  Import a ZIP file containing PDFs into the corpus.
      * @param directory
      * The file directory that leads to the ZIP file
      */
+
     public void Import(String directory) {
         if(!directory.endsWith(".zip")) {
-            System.out.println("Not a zip file");
+            Ui.println("Not a zip file");
             return;
         }
         if(this.resumes == null) {
@@ -109,16 +128,16 @@ public class Corpus {
                     continue;
                 }
                 String entryName = entry.getName();
-                System.out.print("\r["+counter+"/"+zipFile.size()+"]"+" Extracting " + entryName);
+                Ui.print("\r["+counter+"/"+zipFile.size()+"]"+" Extracting " + entryName);
                 InputStream stream = zipFile.getInputStream(entry);
                 Resume r = new Resume(archiveName, entryName, stream);
                 stream.close();
                 this.resumes.put(entryName,r);
             }
-            System.out.println(" done");
+            Ui.println(" done");
 
         } catch (IOException e) {
-            System.out.println("Error extracting zip file " + src + ": " + e.getMessage());
+            Ui.println("Error extracting zip file " + src + ": " + e.getMessage());
         }
 
     }
@@ -132,7 +151,7 @@ public class Corpus {
         int counter = 0;
         for (Resume r : this.resumes.values()) {
             counter+=1;
-            System.out.print("\r["+counter+"/"+this.resumes.size()+"]"+" Tokenizing " + r.file_path);
+            Ui.print("Tokenizing " + r.file_path,counter,this.resumes.size());
             r.getSentences();
             Hashtable<String,Integer> lemmaFreq = r.getLemmaFrequencyTable();
             Set<String> tokenSet = lemmaFreq.keySet();
@@ -210,13 +229,13 @@ public class Corpus {
      * @return an existing instance of the class from /src/bin/corpus.dat
      */
     public static S_Corpus load() throws IOException, ClassNotFoundException {
-            System.out.println("Loading Corpus...");
+            Ui.println("Loading Corpus...");
             Instant before = Instant.now();
             FileInputStream fis = new FileInputStream("./src/bin/corpus.dat");
             ObjectInputStream ois = new ObjectInputStream(fis);
             S_Corpus c = (S_Corpus) ois.readObject();
             Instant after = Instant.now();
-            System.out.println("Loaded Corpus in "+ Duration.between(before, after).toMillis()+" ms");
+            Ui.println("Loaded Corpus in "+ Duration.between(before, after).toMillis()+" ms");
             return c;
 
 

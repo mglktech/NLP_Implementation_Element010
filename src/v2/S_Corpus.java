@@ -3,6 +3,7 @@ import java.io.Serializable;
 import java.util.Hashtable;
 /**
  * Serializable version of the Corpus
+ * tiny data footprint
  */
 public class S_Corpus implements Serializable {
     public Hashtable<String, S_Resume> resumes; // active table of documents
