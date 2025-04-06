@@ -49,14 +49,15 @@ public class Corpus {
         return log10((this.getSize() / documentFrequency) + 1);
     }
 
+
+    public Hashtable<String, S_Resume> getResumes() {
+        return this.S_resumes;
+    }
     /**
      * Load an existing serialized corpus
      * @param corpus
      * the existing serialized corpus structure
      */
-    public Hashtable<String, S_Resume> getResumes() {
-        return this.S_resumes;
-    }
     public Corpus(S_Corpus corpus) {
         // load in a corpus with an existing data structure
         this.S_resumes = corpus.resumes;
@@ -102,6 +103,9 @@ public class Corpus {
      * corpus.
      */
     public double Tf_Idf(String lemma) {
+        if(this.lemmaFrequency.get(lemma) == null) {
+            return 0;
+        }
         double lf = this.lemmaFrequency.get(lemma);
         double ldf = this.lemmaDocumentFrequency.get(lemma);
         double tf = termFrequency(lf);
