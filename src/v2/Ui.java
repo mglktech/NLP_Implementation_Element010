@@ -2,6 +2,8 @@ package v2;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.util.InputMismatchException;
+import java.util.Scanner;
 
 /**
  * Controller for I/O to the User
@@ -12,6 +14,45 @@ public class Ui {
     private static boolean reprint = false;
     public static DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("dd/MM/yy HH:mm:ss");
 
+    /**
+     * Print a Menu to the console.
+     * @param options
+     * An array of strings representing your options
+     * @return chosen option number
+     */
+    public static int Menu(String[] options) {
+        int number = 0;
+        Ui.println("     - MENU - ",false);
+        for(String option : options) {
+            number+=1;
+            Ui.println(String.format("  [%d]: %s", number, option), false);
+        }
+        // collect an input from the user
+        int result = 0;
+        boolean validated = false;
+        while(!validated) {
+            try {
+                Ui.print(String.format("Enter a Number [1 - %d]: ", number));
+                result = new Scanner(System.in).nextInt();
+                if(result > options.length) throw new InputMismatchException();
+                if (result < 1) throw new InputMismatchException();
+                validated = true;
+            }
+            catch(InputMismatchException e) {
+                Ui.println("    Invalid Number!",false);
+            }
+        }
+        Ui.println("    - END OF MENU - ",false);
+        return result;
+
+    }
+
+    /**
+     * Return the string representation of a percentage
+     * @param a the first number
+     * @param b the second number
+     * @return String formatted percentage rounded to 2 decimal places
+     */
     public static String percent(double a, double b) {
         double pc = (a/b)*100;
         return String.format("%.2f%%",pc);

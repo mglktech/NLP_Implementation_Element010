@@ -25,7 +25,7 @@ remaining tokens are lemmatized
 
 lemmatized string is then saved in a vocabulary table in the parent Resume and counted
 
-I have had to implement TF-IDF scoring on the corpus vocabulary
+I have had to implement TF-IDF scoring on the corpusInstance vocabulary
 
 https://www.markdownguide.org/cheat-sheet/
 
@@ -36,7 +36,7 @@ Clients are provided with a Main Menu
 - Upload a File (Resume)
   - Extra options for whether to upload one file or a full zip file
   - pick the file type here, so the correct method can be used
-  - Uploading a file includes it in the current corpus and it may be referenced to in future suggestions.
+  - Uploading a file includes it in the current corpusInstance and it may be referenced to in future suggestions.
 - Query the Language Model
   - Provide a Job Offer
   - Pick a random Job Offer
@@ -44,11 +44,11 @@ Clients are provided with a Main Menu
 ### Querying the Language Model
 
 This implementation of the software includes a customised document parsing method, enabling the model to be queried 
-with a job offer. it will respond with the most suitable Document it can find out of its corpus.
+with a job offer. it will respond with the most suitable Document it can find out of its corpusInstance.
 
 It does this by tokenizing, filtering, then lemmatizing every remaining token from the provided string, and 
 comparing it to the frequency of each lemma, precompiled from the index of Resumes in the existing 
-corpus which is then brought to a base 10 logarithm (The Term Frequency).
+corpusInstance which is then brought to a base 10 logarithm (The Term Frequency).
 
 We then compare this value to a normalized(log 10) inverse of the count of documents that contain the token (Inverse 
 Document Frequency), then multiply these values giving us a TF-IDF value for each token.

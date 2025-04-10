@@ -1,108 +1,35 @@
 package v2;
+import java.io.Serializable;
+import java.util.Hashtable;
+/**
+ * Serializable version of ResumeInstance
+ * Just the archive name, file path and lemmaFrequency
+ */
+public class Resume implements Serializable{
+    protected String archive_name;
+    protected String file_path; // dir
+    protected Hashtable<String,Integer> lemma_frequency; //
 
-import org.apache.tika.config.TikaConfig;
-import org.apache.tika.exception.TikaException;
-import org.apache.tika.metadata.Metadata;
-import org.apache.tika.parser.ParseContext;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.Parser;
-import org.apache.tika.sax.BodyContentHandler;
-import org.jetbrains.annotations.NotNull;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
-import org.xml.sax.SAXException;
-import java.io.*;
-import java.util.*;
+    public Resume(String archive_name,String file_path) {
+        this.archive_name = archive_name;
+        this.file_path = file_path;
 
-// https://docs.oracle.com/javase/8/docs/api/java/util/zip/ZipFile.html'
-public class Resume {
-    public String archive_name;
-    public String file_path; // dir
-    private String file_name;
-    public String file_data; // text
-    private Sentence[] sentences;
-    private Hashtable<String,Integer> lemmaFrequency; //
-    public String getFileName() {
-        return this.file_name;
     }
-    public S_Resume serialize() {
-        return new S_Resume(this);
+    public Resume(String archive_name,String file_path, Hashtable<String,Integer> lemma_frequency) {
+        this.archive_name = archive_name;
+        this.file_path = file_path;
+        this.lemma_frequency = lemma_frequency;
     }
-    public void getSentences() {
-        if(this.sentences == null) {
-            String[] sentences = Sentence.SentDetect(this.getText());
-            List<Sentence> rtn_sentences = new ArrayList<>();
-            for(String sentence : sentences) {
-                rtn_sentences.add(new Sentence(sentence));
-            }
-            this.sentences = rtn_sentences.toArray(new Sentence[0]);
-        }
+    public String getArchiveName() {
+        return archive_name;
     }
-    public Hashtable<String,Integer> getLemmaFrequencyTable() {
-        return this.getLemmaFrequencyTable(false);
+    public String getFilePath() {
+        return file_path;
     }
-    public Hashtable<String,Integer> getLemmaFrequencyTable(boolean refresh) {
-        if(!refresh && this.lemmaFrequency != null) {
-            return this.lemmaFrequency;
-        }
-        this.lemmaFrequency = new Hashtable<>();
-        for(Sentence sentence : this.sentences) {
-            for (String f : sentence.filteredLemmas) { // Populate the Token Frequency
-                if (!this.lemmaFrequency.containsKey(f)) {
-                    this.lemmaFrequency.put(f, 1);
-                } else {
-                    this.lemmaFrequency.put(f, this.lemmaFrequency.get(f) + 1);
-                }
-            }
-        }
-        return this.lemmaFrequency;
+    public Hashtable<String,Integer> getLemmaFrequency() {
+        return lemma_frequency;
     }
-    public String getText() {
-        return this.file_data;
-    }
-
-    private void parse(InputStream stream) {
-        // Extract the contents of the file
-        // return 0 if everything went well
-        // return 1 if it could not be configured
-        try {
-            BodyContentHandler handler = getBodyContentHandler(stream);
-            this.file_data = handler.toString();
-            if(file_data.isEmpty()) throw new TikaException(" < File Data cannot be extracted from "+this.file_path +
-                    " (Not a PDF file)");
-            // throw an error if the parsing failed
-
-        }
-        catch(IOException | SAXException | TikaException e) {
-            Ui.println(e.getMessage(),false);
-
-        }
-        //Ui.println(handler.toString());
-    }
-
-    private static @NotNull BodyContentHandler getBodyContentHandler(InputStream stream) throws TikaException, IOException, SAXException {
-        TikaConfig config = new TikaConfig("src/tika-config.xml");
-        ParseContext context = new ParseContext();
-        Metadata metadata = new Metadata();
-        BufferedInputStream buffer = new BufferedInputStream(stream);
-        Parser p = new AutoDetectParser(config); // we must use the parser selection from the config to avoid sdout being filled with errors
-        BodyContentHandler handler = new BodyContentHandler();
-        p.parse(buffer,handler, metadata,context);
-        return handler;
-    }
-
-    //    public v2.Resume(String archiveName, String filePath,Metadata meta, ParseContext context) {
-//        // archiveName: Name of the originating archive the file is from
-//        this.archive_name = archiveName;
-//        this.file_path = filePath;
-//
-//    }
-    public Resume(String archiveName, String filePath, InputStream fileStream) {
-        this.archive_name = archiveName; // Name of the original ZIP archive
-        this.file_path = filePath; // Internal file path to the document within the ZIP file
-        this.parse(fileStream);
-        //this.getSentences();
+    public void setLemmaFrequency(Hashtable<String,Integer> lemma_frequency) {
+        this.lemma_frequency = lemma_frequency;
     }
 }
