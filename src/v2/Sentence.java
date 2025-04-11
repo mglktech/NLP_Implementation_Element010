@@ -62,7 +62,6 @@ public class Sentence  {
         // Load an instance of that detector.
         Sentence.checkInstances();
         this.Tokenize(sentence);
-        this.filter();
     }
     public void Tokenize(String sentence) {
         Sentence.checkInstances();
@@ -71,16 +70,6 @@ public class Sentence  {
         this.posTags = Sentence.posTagger.tag(this.tokens);
         this.lemmas = Sentence.lemmatizer.lemmatize(this.tokens, this.posTags);
         this.filteredLemmas = this.filter();
-        List<Token> _tokens = new ArrayList<>();
-        for(int i=0;i<this.tokens.length;i++){
-            _tokens.add(new Token(this.tokens[i]));
-            _tokens.get(i).setTokenSpan(this.tokenPositions[i]);
-            _tokens.get(i).setPosTag(this.posTags[i]);
-            _tokens.get(i).setLemmaTag(this.lemmas[i]);
-        }
-        this._tokens = _tokens.toArray(new Token[0]);
-
-
     }
     public String[] filter() {
         // filter tokens, wittle out all pronouns, preposition, conjunction, and interjections.

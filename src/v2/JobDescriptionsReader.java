@@ -3,18 +3,43 @@ package v2;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 
-import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.stream.StreamSupport;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class JobDescriptionsReader
 {
     private String dir = "./src/archives/job_descriptions.csv";
     public List<JobDescription> jobDescriptions = new ArrayList<>();
+    public static JobDescription getRandomJobDescription() {
+        String dir = "./src/archives/job_descriptions.csv";
+        JobDescription output = null;
+        try {
+            Reader r = new FileReader(dir);
+            Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
+            int max = 10000;
+            int randomIndex = new Random().nextInt(max);
+            int count=0;
+            for (CSVRecord record : records) {
+                if(count == randomIndex) {
+                    // get the array for this row, create a new JobDescription from it
+                    output = new JobDescription(record.values());
+                    // then break from the loop
+                    break;
+                }
+                count++;
+            }
+
+        }
+        catch(Exception e) {
+            e.printStackTrace();
+        }
+        return output;
+    }
+
     public void readFile() {
         try {
             Reader r = new FileReader(dir);

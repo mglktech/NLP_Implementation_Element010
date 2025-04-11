@@ -12,8 +12,15 @@ import java.util.Scanner;
  */
 public class Ui {
     private static boolean reprint = false;
-    public static DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("dd/MM/yy HH:mm:ss");
-
+    private static final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("dd/MM/yy HH:mm:ss");
+    private static final Scanner scanner = new Scanner(System.in);
+    public static String input(String prompt) {
+        Ui.print(String.format("%s: > ",prompt));
+        return Ui.input();
+    }
+    public static String input() {
+        return scanner.nextLine();
+    }
     /**
      * Print a Menu to the console.
      * @param options
@@ -92,6 +99,4 @@ public class Ui {
     private static void print_reprint(CharSequence text) {
         System.out.print("\r"+text+"        ");
     }
-
-
 }

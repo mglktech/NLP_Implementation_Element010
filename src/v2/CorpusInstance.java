@@ -156,10 +156,19 @@ public class CorpusInstance extends Corpus {
             r.updateLemmaFrequencyTable();
             Hashtable<String,Integer> lemmaFreq = r.getLemmaFrequency();
             Set<String> tokenSet = lemmaFreq.keySet();
-            for (String token : tokenSet) {  // Populate the token Document Frequency
+            for (String token : tokenSet) {
+                // populate the corpus lemma frequency
+                if(this.lemmaFrequency.containsKey(token)) {
+                    this.lemmaFrequency.put(token, this.lemmaFrequency.get(token)+1);
+                }
+                else {
+                    this.lemmaFrequency.put(token, 1);
+                }
+                // Populate the corpus lemma Document Frequency
                 if (this.lemmaDocumentFrequency.containsKey(token)) {
                     this.lemmaDocumentFrequency.put(token, this.lemmaDocumentFrequency.get(token) + 1);
-                } else {
+                }
+                else {
                     this.lemmaDocumentFrequency.put(token, 1);
                 }
             }
@@ -192,20 +201,21 @@ public class CorpusInstance extends Corpus {
         if(this.resumes == null) { // serialize the resumes before returning a corpus object
             this.resumes = new Hashtable<>();
             for(ResumeInstance r : this.resumeInstances.values()) {
-                this.resumes.put(r.file_path, r);
+                this.resumes.put(r.file_path, r.serialize());
             }
         }
 
         return new Corpus(this.resumes,this.lemmaFrequency,this.lemmaDocumentFrequency,this.tf_idf_scores);
     }
-    public void save(String dir) {
+    public void save(String file_dir) {
+        File file;
+        String directorySubstring = file_dir.substring(0, file_dir.lastIndexOf('/'));
+        File _dir = new File(directorySubstring);
+        if (!_dir.exists()){
+            _dir.mkdirs();
+        }
         try {
-            if (! new File(dir).exists()){
-                new File(dir).mkdirs();
-                // If you require it to make the entire directory path including parents,
-                // use directory.mkdirs(); here instead.
-            }
-            File file = new File(dir);
+            file = new File(file_dir);
             FileOutputStream fos = new FileOutputStream(file);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(this.serialize());
@@ -238,15 +248,18 @@ public class CorpusInstance extends Corpus {
         Ui.println(String.format("%d total lemmas in sentence",offerLemmas.length));
         //Set<String> lemmaSet = new HashSet<>(Arrays.asList(offerLemmas));
         // for each lemma in sentence.filteredlemmas
-        for(String lemma : offerLemmas) {
-            for (String directory : this.getResumes().keySet()) {
+        for(String lemma : offerLemmas) { // for each filtered lemma in the provided sentence
+            for (String directory : this.getResumes().keySet()) { // For each Resume in the CorpusInstance
                 Resume resume = this.getResumes().get(directory);
                 resumeScores.putIfAbsent(resume, 0.0);
                 if (resume.getLemmaFrequency().containsKey(lemma)) {
                     // multiply its tf-idf by its lemma frequency in the CV
                     // add it to the score
                     double previousScore = resumeScores.get(resume);
+                    // We take the TF-IDF score for the given lemma
+                    // Multiply that by the amount of times that lemma comes up in the CV
                     double additionalScore = resume.getLemmaFrequency().get(lemma) * this.Tf_Idf(lemma);
+                    // and add this to the existing resumeScore for this resume
                     resumeScores.put(resume, previousScore + additionalScore);
                 }
             }

@@ -1,3 +1,4 @@
+import opennlp.tools.dictionary.serializer.Entry;
 import v2.*;
 
 import java.util.*;
@@ -8,23 +9,14 @@ public class Tests
         JobDescriptionsReader reader = new JobDescriptionsReader();
         int random = new Random().nextInt(reader.jobDescriptions.size());
         JobDescription jd = reader.jobDescriptions.get(random);
-        Tests.printJobDescription(jd);
+        jd.print();
         String sentenceString = String.join(" ", jd.job_title,jd.role,jd.job_description,jd.skills,
                 jd.responsibilities);
         return new Sentence(sentenceString);
 
     }
-    public static void printJobDescription(JobDescription jd) {
-        Ui.println(" --- Job Description ---",false);
-        Ui.println("Job Title: "+jd.job_title,false);
-        Ui.println("Role: "+jd.role,false);
-        Ui.println("Job Description: "+jd.job_description,false);
-        Ui.println("Skills: "+jd.skills,false);
-        Ui.println("Responsibilities: "+jd.responsibilities,false);
-        Ui.println(" --- End Job Description --- ",false);
 
-    }
-    public static List<Map.Entry<Resume, Double>> sortScoresByScore(Hashtable<Resume, Double> scores) {
+    public static List<Map.Entry<Resume, Double>> sortedByValue(Hashtable<Resume, Double> scores) {
         return scores.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByValue()).toList();
@@ -36,14 +28,19 @@ public class Tests
                 .sorted(Map.Entry.comparingByValue()).toList();
 
     }
-    public static List<Map.Entry<Object, Double>> _topN(List<Map.Entry<Object, Double>>sortedEntries, int n) {
-        int size = sortedEntries.size();
-        return sortedEntries.subList(size - n, size).reversed();
+    public static List<Map.Entry<Object, Double>> topN(List<Map.Entry<Resume, Double>> _entries, int max)
+    {
+        List<Map.Entry<Object, Double>> entries = new ArrayList<>();
+        for (Map.Entry<Resume, Double> entry : _entries) {
+            Object key = entry.getKey();
+            Double value = entry.getValue();
+            Map.Entry<Object, Double> _entry = new AbstractMap.SimpleEntry<>(key, value);
+            entries.add(_entry);
+        }
+        int size = entries.size();
+        return entries.subList(size - max, size).reversed();
     }
-    public static List<Map.Entry<Resume, Double>> topN(List<Map.Entry<Resume, Double>>sortedEntries, int n) {
-        int size = sortedEntries.size();
-        return sortedEntries.subList(size - n, size).reversed();
-    }
+
 
 
     public static CorpusInstance loadCorpus() {
@@ -61,4 +58,6 @@ public class Tests
         Ui.println("CorpusInstance has "+ corpusInstance.getWordCount()+" words.");
         return corpusInstance;
     }
+
+
 }

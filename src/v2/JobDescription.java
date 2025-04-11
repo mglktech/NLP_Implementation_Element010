@@ -53,4 +53,13 @@ public class JobDescription {
         this.company_profile = data[22];
         // System.out.println("Job ID: " + this.job_id + " created.");
     }
+    public void print() {
+        Ui.println(" --- Job Description ---",false);
+        Ui.println("Job Title: "+this.job_title,false);
+        Ui.println("Role: "+this.role,false);
+        Ui.println("Job Description: "+this.job_description,false);
+        Ui.println("Skills: "+this.skills,false);
+        Ui.println("Responsibilities: "+this.responsibilities,false);
+        Ui.println(" --- End Job Description --- ",false);
+    }
 }

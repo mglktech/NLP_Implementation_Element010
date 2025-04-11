@@ -50,25 +50,6 @@ public class ResumeInstance extends Resume{
         }
         this.setLemmaFrequency(lfTable); // pass it back to the Corpus
     }
-    public Hashtable<String,Integer> getLemmaFrequency(boolean refresh) {
-        if(!refresh && this.getLemmaFrequency() != null) {
-            return this.getLemmaFrequency();
-        }
-        this.setLemmaFrequency(new Hashtable<>());
-        for(Sentence sentence : this.sentences) {
-            for (String f : sentence.filteredLemmas) { // Populate the Token Frequency
-                if (!this.getLemmaFrequency().containsKey(f)) {
-                    this.getLemmaFrequency().put(f, 1);
-                } else {
-                    this.getLemmaFrequency().put(f, this.getLemmaFrequency().get(f) + 1);
-                }
-            }
-        }
-        return this.getLemmaFrequency();
-    }
-    public String getText() {
-        return this.file_data;
-    }
     private void parse(InputStream stream) {
         // Extract the contents of the file
         // return 0 if everything went well
@@ -105,6 +86,10 @@ public class ResumeInstance extends Resume{
 //        this.file_path = filePath;
 //
 //    }
+    public Resume serialize() {
+        // serialize yourself into a resume flat format
+        return new Resume(this.archive_name,this.file_path,this.lemma_frequency);
+    }
     public ResumeInstance(Resume res) {
         super(res.archive_name, res.file_path);
         this.setLemmaFrequency(res.lemma_frequency);
@@ -112,7 +97,7 @@ public class ResumeInstance extends Resume{
     public ResumeInstance(String archiveName, String filePath, InputStream fileStream) {
         super(archiveName,filePath);
         this.parse(fileStream);
-        //this.setLemmaFrequency(this.lemmaFrequency);
+        //this.updateLemmaFrequencyTable();
         //this.getSentences();
     }
 }
