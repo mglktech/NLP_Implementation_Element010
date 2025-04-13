@@ -1,84 +1,89 @@
 package v2;
 
-import opennlp.tools.chunker.ChunkerME;
-import opennlp.tools.chunker.ChunkerModel;
-import opennlp.tools.langdetect.LanguageDetectorME;
-import opennlp.tools.langdetect.LanguageDetectorModel;
-import opennlp.tools.languagemodel.LanguageModel;
+
 import opennlp.tools.lemmatizer.LemmatizerME;
 import opennlp.tools.lemmatizer.LemmatizerModel;
-import opennlp.tools.namefind.NameFinderME;
-import opennlp.tools.namefind.TokenNameFinderModel;
 import opennlp.tools.postag.POSModel;
 import opennlp.tools.postag.POSTaggerME;
 import opennlp.tools.sentdetect.SentenceDetectorME;
 import opennlp.tools.sentdetect.SentenceModel;
 import opennlp.tools.tokenize.TokenizerME;
 import opennlp.tools.tokenize.TokenizerModel;
-import opennlp.tools.util.Span;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
-import java.io.Serializable;
 import java.util.*;
 
 public class Sentence  {
     public String[] tokens;
     public String[] filteredLemmas;
-    public Span[] tokenPositions;
     public String[] posTags;
     public String[] lemmas;
-    public Hashtable<String,Span[]> ner;
-    public Token[] _tokens;
     private static SentenceDetectorME sentenceDetector;
     private static TokenizerME tokenizer;
     private static POSTaggerME posTagger;
     private static LemmatizerME lemmatizer;
-    private static Hashtable<String,NameFinderME> nameFinders;
 
+    /**
+     * Takes a large block of text and breaks it down into a set of Sentence Strings
+     * The Tokenizer is not built to handle large blocks of data at once, splitting an entire Resume into an array of
+     * its sentences provides the tokenizer with smaller chunks without losing much of the document's context structure.
+     * @param text A string representation of the document you would like to split into sentences
+     * @return An array of Sentence strings for the given document.
+     */
     public static String[] SentDetect(String text) {
         Sentence.checkInstances();
         return Sentence.sentenceDetector.sentDetect(text);
     }
+
+    /**
+     * Each Detector has a singleton instance in the static class
+     * checkInstances ensures each detector instance is initialized
+     */
     private static void checkInstances() {
         if(Sentence.sentenceDetector == null){
-            Sentence.sentenceDetector = (SentenceDetectorME) NewFactoryInstance("sentence");
+            Sentence.sentenceDetector = (SentenceDetectorME) NewDetectorInstance("sentence");
         }
         if(Sentence.tokenizer == null){
-            Sentence.tokenizer = (TokenizerME) NewFactoryInstance("token");
+            Sentence.tokenizer = (TokenizerME) NewDetectorInstance("token");
         }
         if(Sentence.posTagger == null){
-            Sentence.posTagger = (POSTaggerME) NewFactoryInstance("posTagger");
+            Sentence.posTagger = (POSTaggerME) NewDetectorInstance("posTagger");
         }
         if(Sentence.lemmatizer == null){
-            Sentence.lemmatizer = (LemmatizerME) NewFactoryInstance("lemmatizer");
+            Sentence.lemmatizer = (LemmatizerME) NewDetectorInstance("lemmatizer");
         }
-        if(Sentence.nameFinders == null) {
-            Sentence.nameFinders = (Hashtable<String,NameFinderME>) NewFactoryInstance("ner");
-        }
+
     }
+
+    /**
+     * Construct a Sentence instance,
+     * Tokenizes the given sentence string into .tokens,
+     * Tags Parts of Speech for each token into .posTags,
+     * Lemmatizes each token using its posTag into .lemmas,
+     * Filters lemmatized tokens into .filteredLemmas.
+     * @param sentence The sentence text provided from SentDetect
+     */
     public Sentence(String sentence){
         // if, when instantiated, any of the detectors are not loaded:
         // Load an instance of that detector.
         Sentence.checkInstances();
-        this.Tokenize(sentence);
-    }
-    public void Tokenize(String sentence) {
-        Sentence.checkInstances();
         this.tokens = Sentence.tokenizer.tokenize(sentence); // prefetch
-        this.tokenPositions = Sentence.tokenizer.tokenizePos(sentence);
         this.posTags = Sentence.posTagger.tag(this.tokens);
         this.lemmas = Sentence.lemmatizer.lemmatize(this.tokens, this.posTags);
         this.filteredLemmas = this.filter();
     }
+
+    /**
+     * Return only the lemmatized Nouns, Verbs, Adjectives and Adverbs of the tokens into the .filteredLemmas,
+     * Also dispose of any lemmas that are only one character in size.
+     * Filters out pronouns, preposition, conjunction, interjections, numbers, dates, emails, money, percentages and
+     * times. For the scope of this project these factors are not yet important.
+     * @return A String array of Filtered Lemmas
+     */
     public String[] filter() {
-        // filter tokens, wittle out all pronouns, preposition, conjunction, and interjections.
-        // also remove all numbers, dates, emails, money, percentages and times
-        // Save only the Nouns, Verbs, Adjectives, and Adverbs.
-        // using POSTagger
-        // filter NOUN, VERB, PROPN, ADJ, ADV.
-        // lemmatize results
-        String[] filter_terms = new String[]{"NOUN", "VERB", "ADJ", "ADV"};
+        String[] filter_terms = new String[]{"NOUN", "VERB", "ADJ", "ADV"}; // look out for these filter terms in the
+        // POS tags
         List<String> filtered_tokens = new ArrayList<>();
         for(int i=0;i<this.tokens.length;i++) {
             if(Arrays.asList(filter_terms).contains(this.posTags[i])) {
@@ -94,16 +99,16 @@ public class Sentence  {
 
     }
 
-    private static Object NewFactoryInstance(String modelType) {
+    /**
+     * Return a new Maximum Entropy Detector from the given ModelType
+     * @param modelType sentence, token, posTagger, or lemmatizer
+     * @return a new Detector instance for the given modelType
+     */
+    private static Object NewDetectorInstance(String modelType) {
         InputStream in;
         Object model;
         try {
             switch (modelType) {
-                case "language" -> {
-                    in = new FileInputStream("./src/OpenNLP_Models/langdetect-183.bin");
-                    model = new LanguageDetectorModel(in);
-                    return new LanguageDetectorME((LanguageDetectorModel) model);
-                }
                 case "sentence" -> {
                     in = new FileInputStream("./src/OpenNLP_Models/opennlp-en-ud-ewt-sentence-1.2-2.5.0.bin");
                     model = new SentenceModel(in);
@@ -119,60 +124,10 @@ public class Sentence  {
                     model = new POSModel(in);
                     return new POSTaggerME((POSModel)model);
                 }
-                case "ner" -> {
-                    String[] namedEntities = {"date","location","money","organization","percentage","person","time"};
-                    Hashtable<String, NameFinderME> output = new Hashtable<>(); // output will be an array of
-                    // nameFinders
-                    for(String namedEntity : namedEntities){
-                        in = new FileInputStream("./src/OpenNLP_Models/en-ner-"+namedEntity+".bin");
-                        model = new TokenNameFinderModel(in);
-                        output.put(namedEntity,new NameFinderME((TokenNameFinderModel)model));
-                    }
-                    return output;
-                }
-                case "ner-custom" -> {
-                    String[] namedEntities = {"date","location","money","organization","percentage","person","time"};
-                    Hashtable<String, NameFinderME> output = new Hashtable<>(); // output will be an array of nameFinders
-                    for(String namedEntity : namedEntities){
-                        if(output.get(namedEntity) == null) {
-                            in = new FileInputStream("./src/OpenNLP_Models/en-ner-"+namedEntity+".bin");
-                            model = new TokenNameFinderModel(in);
-                            output.put(namedEntity,new NameFinderME((TokenNameFinderModel)model));
-                        }
-
-                    }
-                    return output;
-                }
-                case "ner-date" -> {
-                    //List<NameFinderME> output = new ArrayList<>(); // output will be an array of nameFinders
-                    in = new FileInputStream("./src/OpenNLP_Models/en-ner-date.bin");
-                    model = new TokenNameFinderModel(in);
-                    return new NameFinderME((TokenNameFinderModel)model);
-                }
-                case "ner-time" -> {
-                    in = new FileInputStream("./src/OpenNLP_Models/en-ner-time.bin");
-                    model = new TokenNameFinderModel(in);
-                    return new NameFinderME((TokenNameFinderModel)model);
-                }
-                case "ner-money" -> {
-                    in = new FileInputStream("./src/OpenNLP_Models/en-ner-money.bin");
-                    model = new TokenNameFinderModel(in);
-                    return new NameFinderME((TokenNameFinderModel)model);
-                }
-                case "ner-percentage" -> {
-                    in = new FileInputStream("./src/OpenNLP_Models/en-ner-percentage.bin");
-                    model = new TokenNameFinderModel(in);
-                    return new NameFinderME((TokenNameFinderModel)model);
-                }
                 case "lemmatizer" -> {
                     in = new FileInputStream("./src/OpenNLP_Models/opennlp-en-ud-ewt-lemmas-1.2-2.5.0.bin");
                     model = new LemmatizerModel(in);
                     return new LemmatizerME((LemmatizerModel) model);
-                }
-                case "chunker" -> {
-                    in = new FileInputStream("./src/OpenNLP_Models/en-chunker.bin");
-                    model = new ChunkerModel(in);
-                    return new ChunkerME((ChunkerModel) model);
                 }
                 default -> {
                     return null;

@@ -23,6 +23,12 @@ public class Main {
                     //TODO: type in your job offer
                     String jobOfferStr = Ui.input("Enter Job Offer");
                     jobOffer = new Sentence(jobOfferStr);
+                    // Tokenize the given string immediately
+                    if(jobOffer.filteredLemmas.length == 0) {
+                        Ui.println("No tokens could be found for that string.");
+                        break;
+                    }
+
                     scores = scoreJobOffer(jobOffer, corpusInstance, 10);
                     for(Map.Entry<Object, Double> entry: scores) {
                         Resume r = (Resume) entry.getKey();

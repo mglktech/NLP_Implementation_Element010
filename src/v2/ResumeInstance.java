@@ -79,13 +79,6 @@ public class ResumeInstance extends Resume{
         p.parse(buffer,handler, metadata,context);
         return handler;
     }
-
-    //    public v2.ResumeInstance(String archiveName, String filePath,Metadata meta, ParseContext context) {
-//        // archiveName: Name of the originating archive the file is from
-//        this.archive_name = archiveName;
-//        this.file_path = filePath;
-//
-//    }
     public Resume serialize() {
         // serialize yourself into a resume flat format
         return new Resume(this.archive_name,this.file_path,this.lemma_frequency);

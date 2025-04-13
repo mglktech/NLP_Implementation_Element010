@@ -1,7 +1,6 @@
 package v2;
 
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
@@ -65,7 +64,7 @@ public class Ui {
         return String.format("%.2f%%",pc);
     }
     /**
-     * Print a line of text to the console
+     * Print a line of text to the console with the option of including a timestamp
      * @param text
      * The text you want to display
      */
@@ -81,14 +80,32 @@ public class Ui {
         }
 
     }
+
+    /**
+     * turns in-line printing on or off. Set this before and after in-line printing.
+     * @param io the value to set reprint to (true/false)
+     */
     public static void reprint(boolean io) {
         Ui.print("\r\n");
         reprint = io;
     }
+
+    /**
+     * Print a sequence of characers to the console with a counter
+     * @param text the CharSequence to print
+     * @param count the nominator for the percentage
+     * @param max the denominator for the percentage
+     */
     public static void print(CharSequence text, double count, double max) {
         String str = String.format("[%s] %s",percent(count,max), text);
         Ui.print(str);
     }
+
+    /**
+     * Print a line of text to the console.
+     * if reprint is enabled, print will return reprint instead.
+     * @param text the sequence of characters you would like to print
+     */
     public static void print(CharSequence text) {
         if(reprint) {
             Ui.print_reprint(text);
@@ -96,6 +113,11 @@ public class Ui {
         }
         System.out.print(text);
     }
+
+    /**
+     * An in-line alternative to print
+     * @param text the sequence of characters you would like to print
+     */
     private static void print_reprint(CharSequence text) {
         System.out.print("\r"+text+"        ");
     }

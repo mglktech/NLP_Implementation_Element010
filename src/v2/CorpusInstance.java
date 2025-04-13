@@ -48,6 +48,9 @@ public class CorpusInstance extends Corpus {
     }
 
 
+    /**
+     *
+     */
     public CorpusInstance() {
         super(null,null,null,null);
     }
@@ -245,7 +248,7 @@ public class CorpusInstance extends Corpus {
     public Hashtable<Resume,Double> getScores(Sentence sentence) {
         Hashtable<Resume, Double> resumeScores = new Hashtable<>();
         String[] offerLemmas = sentence.filteredLemmas;
-        Ui.println(String.format("%d total lemmas in sentence",offerLemmas.length));
+        Ui.println(String.format(" %d total lemmas in sentence",offerLemmas.length));
         //Set<String> lemmaSet = new HashSet<>(Arrays.asList(offerLemmas));
         // for each lemma in sentence.filteredlemmas
         for(String lemma : offerLemmas) { // for each filtered lemma in the provided sentence

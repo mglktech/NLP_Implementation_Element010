@@ -5,24 +5,8 @@ import java.util.*;
 
 public class Tests
 {
-    public static Sentence getRandomJobOffer() {
-        JobDescriptionsReader reader = new JobDescriptionsReader();
-        int random = new Random().nextInt(reader.jobDescriptions.size());
-        JobDescription jd = reader.jobDescriptions.get(random);
-        jd.print();
-        String sentenceString = String.join(" ", jd.job_title,jd.role,jd.job_description,jd.skills,
-                jd.responsibilities);
-        return new Sentence(sentenceString);
-
-    }
 
     public static List<Map.Entry<Resume, Double>> sortedByValue(Hashtable<Resume, Double> scores) {
-        return scores.entrySet()
-                .stream()
-                .sorted(Map.Entry.comparingByValue()).toList();
-
-    }
-    public static List<Map.Entry<Object, Double>> sortByValue(Hashtable<Object, Double> scores) {
         return scores.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByValue()).toList();
