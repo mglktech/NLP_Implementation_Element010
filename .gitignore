@@ -31,5 +31,4 @@ bin/
 /src/OpenNLP_Models/
 /src/temp/
 /src/tika-app-3.1.0.jar
-/src/tika-parser-nlp-package-3.1.0.jar
 /.idea/

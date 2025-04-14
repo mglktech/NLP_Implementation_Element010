@@ -1,5 +1,5 @@
-package v2;
-
+package classes;
+// Requires tika-app-3.1.0.jar
 import org.apache.tika.config.TikaConfig;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;

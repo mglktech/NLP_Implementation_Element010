@@ -1,8 +1,11 @@
-package v2;
+package classes;
 
 import java.time.format.DateTimeFormatter;
 import java.util.InputMismatchException;
+import java.util.Objects;
 import java.util.Scanner;
+
+import static java.lang.System.exit;
 
 /**
  * Controller for I/O to the User
@@ -18,7 +21,9 @@ public class Ui {
         return Ui.input();
     }
     public static String input() {
-        return scanner.nextLine();
+        String ln = scanner.nextLine();
+        if(Objects.equals(ln, "q")) exit(0);
+        return ln;
     }
     /**
      * Print a Menu to the console.
@@ -38,14 +43,16 @@ public class Ui {
         boolean validated = false;
         while(!validated) {
             try {
-                Ui.print(String.format("Enter a Number [1 - %d]: ", number));
-                result = new Scanner(System.in).nextInt();
+                Ui.print(String.format("Enter a Number [1 - %d] (q to quit): ", number));
+                String res = Ui.input();
+                if(res.isEmpty()) throw new InputMismatchException();
+                result = Integer.parseInt(res);
                 if(result > options.length) throw new InputMismatchException();
                 if (result < 1) throw new InputMismatchException();
                 validated = true;
             }
-            catch(InputMismatchException e) {
-                Ui.println("    Invalid Number!",false);
+            catch(Exception e) {
+                Ui.println("Invalid Number!",false);
             }
         }
         Ui.println("    - END OF MENU - ",false);

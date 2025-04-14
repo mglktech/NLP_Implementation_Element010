@@ -1,6 +1,6 @@
-package v2;
+package classes;
 
-
+// Requires tika-parser-nlp-package-3.1.0.jar
 import opennlp.tools.lemmatizer.LemmatizerME;
 import opennlp.tools.lemmatizer.LemmatizerModel;
 import opennlp.tools.postag.POSModel;

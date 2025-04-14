@@ -1,4 +1,4 @@
-package v2;
+package classes;
 import java.io.Serializable;
 import java.util.Hashtable;
 /**

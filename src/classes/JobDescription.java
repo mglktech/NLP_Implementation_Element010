@@ -1,4 +1,4 @@
-package v2;
+package classes;
 // https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset?resource=download
 // The following class is a copy of the descriptions for each column in the dataset, copied directly from the Data Card.
 // This is the work of Ravender Singh Rana used under the License CC0: Public Domain
