@@ -27,6 +27,7 @@ public class Resume implements Serializable{
         return file_path;
     }
     public Hashtable<String,Integer> getLemmaFrequency() {
+
         return lemma_frequency;
     }
     public void setLemmaFrequency(Hashtable<String,Integer> lemma_frequency) {

@@ -11,6 +11,9 @@
         <parser class="org.apache.tika.parser.pdf.PDFParser">
             <mime>application/pdf</mime>
         </parser>
+        <parser class="org.apache.tika.parser.microsoft.OfficeParser">
+            <mime>application/docx</mime>
+        </parser>
         <parser-exclude class="org.apache.tika.parser.sentiment.SentimentAnalysisParser"/>
     </parsers>
 </properties>

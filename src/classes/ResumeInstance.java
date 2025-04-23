@@ -50,26 +50,41 @@ public class ResumeInstance extends Resume{
         }
         this.setLemmaFrequency(lfTable); // pass it back to the Corpus
     }
+    private void parseTxt(InputStream stream) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            Scanner sc = new Scanner(stream);
+            while (sc.hasNext()) {
+                sb.append(sc.next());
+            }
+            sc.close();
+            this.file_data = sb.toString();
+        }
+        catch(Exception e) {
+            e.printStackTrace();
+        }
+    }
     private void parse(InputStream stream) {
         // Extract the contents of the file
         // return 0 if everything went well
         // return 1 if it could not be configured
         try {
+
             BodyContentHandler handler = getBodyContentHandler(stream);
             //Ui.println(handler.toString());
+            if(handler.toString().isEmpty()) return;
             this.file_data = handler.toString();
-            if(this.file_data.isEmpty()) throw new TikaException(" < File Data cannot be extracted with these " +
-                    "settings");
+
             // throw an error if the parsing failed
 
         }
         catch(IOException | SAXException | TikaException e) {
-            Ui.println(e.getMessage(),false);
+            // failed to parse
         }
 
     }
-
-    private static @NotNull BodyContentHandler getBodyContentHandler(InputStream stream) throws TikaException, IOException, SAXException {
+    private static @NotNull BodyContentHandler getBodyContentHandler(InputStream stream) throws TikaException,
+            IOException, SAXException {
         TikaConfig config = new TikaConfig("src/tika-config.xml");
         ParseContext context = new ParseContext();
         Metadata metadata = new Metadata();
@@ -86,9 +101,18 @@ public class ResumeInstance extends Resume{
     public ResumeInstance(Resume res) {
         super(res.archive_name, res.file_path);
         this.setLemmaFrequency(res.lemma_frequency);
+        if(this.lemma_frequency == null) {
+            this.updateLemmaFrequencyTable();
+        }
+
+
     }
     public ResumeInstance(String archiveName, String filePath, InputStream fileStream) {
         super(archiveName,filePath);
+        if(filePath.endsWith(".txt")) {
+            this.parseTxt(fileStream);
+            return;
+        }
         this.parse(fileStream);
         //this.updateLemmaFrequencyTable();
         //this.getSentences();

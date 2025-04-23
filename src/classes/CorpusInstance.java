@@ -17,6 +17,7 @@ public class CorpusInstance extends Corpus {
     // Holds algorithms for working out Token Frequency, Inverse Document Frequency.
     // is what links tokens to their source resumes.
     // saves and loads its own data from binary files.
+    private String path;
     private Hashtable<String,ResumeInstance> resumeInstances;
     /**
      * Find the Term Frequency from a given counted Lemma Frequency
@@ -48,12 +49,18 @@ public class CorpusInstance extends Corpus {
     /**
      *
      */
-    public CorpusInstance() {
+    public CorpusInstance(String path) {
         super(null,null,null,null);
+        this.path = path;
     }
-    public CorpusInstance(Corpus corpus) {
+    public CorpusInstance(Corpus corpus, String path) {
         // load in a corpus with an existing data structure
         super(corpus.resumes,corpus.lemmaFrequency,corpus.lemmaDocumentFrequency,corpus.tf_idf_scores);
+        this.path = path;
+        this.resumeInstances = new Hashtable<>();
+        for(Resume r : corpus.resumes.values()) {
+            this.resumeInstances.put(r.file_path,new ResumeInstance(r));
+        }
         // create an array of resume instances for each resume in the set
 
     }
@@ -77,13 +84,14 @@ public class CorpusInstance extends Corpus {
      * The file directory that leads to the ZIP file
      */
 
-    public void Import(String directory) {
-        if(!directory.endsWith(".zip")) {
-            Ui.println("Not a zip file");
-
+    public void Import(String directory) throws IOException {
+        ResumeInstance[] additionalInstances = this.extract(directory);
+        if(this.resumeInstances.isEmpty()) {
+            throw new IOException("No resumes could be extracted from the given directory.");
         }
-        this.extract(directory);
-        this.getTfIdfScores();
+
+        this.getTfIdfScores(additionalInstances);
+
     }
 
     /**
@@ -110,14 +118,16 @@ public class CorpusInstance extends Corpus {
      * Source of the zip extraction process
      * Creates a ResumeInstance, which extracts the text from the file stream.
      */
-    private void extract(String src) {
+    private ResumeInstance[] extract(String src) {
         String archiveName=src.substring(src.lastIndexOf("/")+1);
         if(resumeInstances == null) {
             resumeInstances = new Hashtable<>();
         }
+        List<ResumeInstance> resumes = new ArrayList<>();
         try {
             ZipFile zipFile = new ZipFile(src);
             int counter = 0;
+            int successful = 0;
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
             Ui.reprint(true);
             while (entries.hasMoreElements()) {
@@ -132,31 +142,39 @@ public class CorpusInstance extends Corpus {
                 ResumeInstance r = new ResumeInstance(archiveName, entryName, stream);
                 // Extract the useful contents from that resume instance
                 stream.close();
-                this.resumeInstances.put(entryName,r);
+                if(r.file_data != null) {
+                    resumes.add(r);
+                    this.resumeInstances.put(entryName,r);
+                    successful+=1;
+                }
             }
             zipFile.close();
             Ui.reprint(false);
-            Ui.println("Extraction process completed.");
+            Ui.println("Extraction process completed, "+successful+" out of "+counter+" files extracted");
+            //this.save(this.path);
 
         } catch (IOException e) {
             Ui.println("Error extracting zip file " + src + ": " + e.getMessage());
         }
+        return resumes.toArray(new ResumeInstance[0]);
 
     }
-
-    /**
-     * Refresh the lemma frequency across the entire corpus
-     */
-    private void getFrequencies() {
-        this.lemmaFrequency = new Hashtable<>();
-        this.lemmaDocumentFrequency = new Hashtable<>();
+    private void getFrequencies(ResumeInstance[] instances) {
+        if(this.lemmaFrequency == null) {
+            this.lemmaFrequency = new Hashtable<>();
+        }
+        if(this.lemmaDocumentFrequency == null) {
+            this.lemmaDocumentFrequency = new Hashtable<>();
+        }
         int counter = 0;
         Ui.reprint(true);
-        for (ResumeInstance r : this.resumeInstances.values()) {
+        for (ResumeInstance r : instances) {
             counter+=1;
-            Ui.print("Tokenizing " + r.file_path,counter,this.resumeInstances.size());
-            r.getSentences();
-            r.updateLemmaFrequencyTable();
+            if(r.getLemmaFrequency() == null) {
+                r.getSentences();
+                r.updateLemmaFrequencyTable();
+            }
+            Ui.print("Tokenizing " + r.file_path,counter,instances.length);
             Hashtable<String,Integer> lemmaFreq = r.getLemmaFrequency();
             Set<String> tokenSet = lemmaFreq.keySet();
             for (String token : tokenSet) {
@@ -179,15 +197,22 @@ public class CorpusInstance extends Corpus {
         }
         Ui.reprint(false);
 
+    }   // add the instance frequencies to the existing frequencies
+
+    /**
+     * Refresh the lemma frequency across the entire corpus
+     */
+    private void getFrequencies() {
+        this.getFrequencies(resumeInstances.values().toArray(new ResumeInstance[0]));
     }
 
 
     /**
      * Calculate the TF-IDF score table tf_idf_scores.
      */
-    private void getTfIdfScores() {
+    private void getTfIdfScores(ResumeInstance[] additionalInstances) {
         this.tf_idf_scores = new Hashtable<>();
-        this.getFrequencies(); // get a fresh set of frequencies for this.
+        this.getFrequencies(additionalInstances); // get a fresh set of frequencies for this.
         for(String lemma : this.lemmaFrequency.keySet()) {
             double lf = this.lemmaFrequency.get(lemma);
             double ldf = this.lemmaDocumentFrequency.get(lemma);
@@ -201,15 +226,18 @@ public class CorpusInstance extends Corpus {
      * Save the file
      */
     public Corpus serialize() {
-        if(this.resumes == null) { // serialize the resumes before returning a corpus object
-            this.resumes = new Hashtable<>();
-            Ui.reprint(true);
-            for(ResumeInstance r : this.resumeInstances.values()) {
-                this.resumes.put(r.file_path, r.serialize());
-            }
+         // serialize the resumes before returning a corpus object
+        this.resumes = new Hashtable<>();
+        for(ResumeInstance r : this.resumeInstances.values()) {
+            this.resumes.put(r.file_path, r.serialize());
+
         }
 
         return new Corpus(this.resumes,this.lemmaFrequency,this.lemmaDocumentFrequency,this.tf_idf_scores);
+    }
+    public void save() {
+        if(this.path == null) throw new RuntimeException("Path is Null");
+        this.save(this.path);
     }
     public void save(String file_dir) {
         File file;
@@ -225,6 +253,7 @@ public class CorpusInstance extends Corpus {
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(this.serialize());
             oos.close();
+            Ui.println("Saved to " + file_dir);
         }
         catch(Exception e) {
             e.printStackTrace();
@@ -263,7 +292,7 @@ public class CorpusInstance extends Corpus {
                     double previousScore = resumeScores.get(resume);
                     // We take the TF-IDF score for the given lemma
                     // Multiply that by the amount of times that lemma comes up in the CV
-                    double additionalScore = resume.getLemmaFrequency().get(lemma) * this.Tf_Idf(lemma);
+                    double additionalScore = this.Tf_Idf(lemma);
                     // and add this to the existing resumeScore for this resume
                     resumeScores.put(resume, previousScore + additionalScore);
                 }
@@ -283,31 +312,14 @@ public class CorpusInstance extends Corpus {
             FileInputStream fis = new FileInputStream(directory);
             ObjectInputStream ois = new ObjectInputStream(fis);
             Corpus c = (Corpus) ois.readObject();
-            CorpusInstance ci = new CorpusInstance(c);
+            CorpusInstance ci = new CorpusInstance(c,directory);
             Instant after = Instant.now();
             Ui.println("Loaded Corpus in "+ Duration.between(before, after).toMillis()+" ms");
             return ci;
 
 
     }
-    public static CorpusInstance loadCorpus(String directory) {
-        CorpusInstance corpusInstance;
-        try {
-            corpusInstance = CorpusInstance.load(directory);
-        }
-        catch(Exception e) {
-            e.printStackTrace();
-            Ui.println("Error loading Corpus. A New Corpus will be created.");
-            // we need to build a corpus to create a corpus instance
-            corpusInstance = new CorpusInstance();
-            directory = Ui.input("Please enter a file path");
-            // todo: ensure this input is a proper zip file?
-            corpusInstance.Import(directory);
-            corpusInstance.save("./src/bin/corpus.bin");
-        }
-        Ui.println("Corpus has "+ corpusInstance.getWordCount()+" tokens.");
-        return corpusInstance;
-    }
+//
     public static List<Map.Entry<Resume, Double>> sortedByValue(Hashtable<Resume, Double> scores) {
         return scores.entrySet()
                 .stream()
@@ -324,6 +336,8 @@ public class CorpusInstance extends Corpus {
             entries.add(_entry);
         }
         int size = entries.size();
-        return entries.subList(size - max, size).reversed();
+        int offset = size - max;
+        if (max < 0) {offset = 0;}
+        return entries.subList(offset, size).reversed();
     }
     }

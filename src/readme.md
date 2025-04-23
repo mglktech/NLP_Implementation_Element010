@@ -2,7 +2,7 @@
 ## Changes
 The `WorkableDoc` class has been split and renamed to `Resume` and `ResumeInstance`
 - `Resume` is the parent class which is serializable and holds a frequency table for each lemma
-- `ResumeInstance` represents an instance of the `Resume` class with associated methods.
+- `ResumeInstance` represents an instance of the `Resume` class with associated methods from WorkableDoc.
 
 
 The `DocScore` class has been split and renamed to `Corpus` and `CorpusInstance`
