@@ -1,8 +1,11 @@
 package classes;
+
+import java.io.Serializable;
+
 // https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset?resource=download
 // The following class is a copy of the descriptions for each column in the dataset, copied directly from the Data Card.
 // This is the work of Ravender Singh Rana used under the License CC0: Public Domain
-public class JobDescription {
+public class JobDescription implements Serializable {
     public String job_id; // A unique identifier for each job posting.
     public String experience; // The required or preferred years of experience for the job.
     public String qualifications; // The educational qualifications needed for the job.
@@ -27,6 +30,13 @@ public class JobDescription {
     public String company_name; // The name of the hiring company.
     public String company_profile; // A brief overview of the company's background and mission.
     // we probably won't be using all of these in our final dataset, just wanted a good base class
+
+    /**
+     * The following class is a copy of the descriptions for each column in the dataset, copied directly from the
+     * Data Card at https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset. This is the work of
+     * Ravender Singh Rana used under the License CC0: Public Domain
+     * @param data The raw string set provided by the CSV parser
+     */
     public JobDescription(String[] data) {
         this.job_id = data[0];
         this.experience = data[1];
@@ -53,6 +63,10 @@ public class JobDescription {
         this.company_profile = data[22];
         // System.out.println("Job ID: " + this.job_id + " created.");
     }
+
+    /**
+     * Print out the job description nicely.
+     */
     public void print() {
         Ui.println(" --- Job Description ---",false);
         Ui.println("Job Title: "+this.job_title,false);

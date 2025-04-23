@@ -40,19 +40,29 @@ public class CorpusInstance extends Corpus {
         return log10((this.getSize() / documentFrequency) + 1);
     }
 
-
+    /**
+     * Get a table of resumes and their associated root paths
+     * @return a hashtable of root paths and their associated resumes
+     */
     public Hashtable<String, Resume> getResumes() {
         return this.resumes;
     }
 
 
     /**
-     *
+     * Create a Brand New corpus instance with no data except its save path.
+     * @param path the path the corpus will save to
      */
     public CorpusInstance(String path) {
         super(null,null,null,null);
         this.path = path;
     }
+
+    /**
+     * Create a Corpus Instance out of an existing serialized Corpus binary
+     * @param corpus The corpus you would like to create an instance of
+     * @param path The path the corpus will save to
+     */
     public CorpusInstance(Corpus corpus, String path) {
         // load in a corpus with an existing data structure
         super(corpus.resumes,corpus.lemmaFrequency,corpus.lemmaDocumentFrequency,corpus.tf_idf_scores);
@@ -74,9 +84,6 @@ public class CorpusInstance extends Corpus {
             return this.resumes.size();
         }
         return resumeInstances.size();
-    }
-    public int getWordCount() {
-        return lemmaDocumentFrequency.size();
     }
     /**
      *  Import a ZIP file containing PDFs into the corpus.
@@ -159,6 +166,12 @@ public class CorpusInstance extends Corpus {
         return resumes.toArray(new ResumeInstance[0]);
 
     }
+
+    /**
+     * Go through the given Resume instances and count the amount of times each lemma comes up. Also add 1 to the
+     * lemma Document frequency if a lemma turns up in a specific document
+     * @param instances The Resume Instances you would like to get the Lemma frequencies from
+     */
     private void getFrequencies(ResumeInstance[] instances) {
         if(this.lemmaFrequency == null) {
             this.lemmaFrequency = new Hashtable<>();
@@ -200,15 +213,8 @@ public class CorpusInstance extends Corpus {
     }   // add the instance frequencies to the existing frequencies
 
     /**
-     * Refresh the lemma frequency across the entire corpus
-     */
-    private void getFrequencies() {
-        this.getFrequencies(resumeInstances.values().toArray(new ResumeInstance[0]));
-    }
-
-
-    /**
-     * Calculate the TF-IDF score table tf_idf_scores.
+     * Multiply the Lemma Frequency by the inverse document frequency to get the TF-IDF score for each lemma in the
+     * array
      */
     private void getTfIdfScores(ResumeInstance[] additionalInstances) {
         this.tf_idf_scores = new Hashtable<>();
@@ -223,7 +229,7 @@ public class CorpusInstance extends Corpus {
         }
     }
     /**
-     * Save the file
+     * Refresh serialized resumes
      */
     public Corpus serialize() {
          // serialize the resumes before returning a corpus object
@@ -235,10 +241,19 @@ public class CorpusInstance extends Corpus {
 
         return new Corpus(this.resumes,this.lemmaFrequency,this.lemmaDocumentFrequency,this.tf_idf_scores);
     }
+
+    /**
+     * Save the corpus to its own path
+     */
     public void save() {
         if(this.path == null) throw new RuntimeException("Path is Null");
         this.save(this.path);
     }
+
+    /**
+     * Save the corpus to a given path
+     * @param file_dir The full directory path to save to
+     */
     public void save(String file_dir) {
         File file;
         String directorySubstring = file_dir.substring(0, file_dir.lastIndexOf('/'));
@@ -319,13 +334,25 @@ public class CorpusInstance extends Corpus {
 
 
     }
-//
+
+    /**
+     * Sort each value of the given hashtable by its Score value
+     * @param scores The hashtable of scores you would like to sort
+     * @return a sorted list of resumes, comparing by score value
+     */
     public static List<Map.Entry<Resume, Double>> sortedByValue(Hashtable<Resume, Double> scores) {
         return scores.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByValue()).toList();
 
     }
+
+    /**
+     * Return the top number of resumes from a given list
+     * @param _entries Entries you would like to prune the Top N of
+     * @param max the 'N' in topN, the number of objects to return
+     * @return A pruned list of objects N items long.
+     */
     public static List<Map.Entry<Object, Double>> topN(List<Map.Entry<Resume, Double>> _entries, int max)
     {
         List<Map.Entry<Object, Double>> entries = new ArrayList<>();

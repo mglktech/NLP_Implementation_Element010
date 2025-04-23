@@ -1,5 +1,4 @@
 import classes.*;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -7,6 +6,10 @@ import java.util.List;
 
 public class Main {
     public static CorpusInstance ci;
+    /**
+     * Import a ZIP file into the current corpus.
+     * Will extract text from .docx, .txt, and .pdf files.
+     */
     public static void zipImporter() {
         boolean validated = false;
         while(!validated) {
@@ -25,6 +28,10 @@ public class Main {
 
 
     }
+
+    /**
+     * Ensure the client loads a Corpus, this can be an existing corpus binary or a fresh one.
+     */
     private static void corpusLoader() {
         String[] options = {"Load an existing Corpus", "Create a New Corpus"};
         int option = Ui.Menu(options);
@@ -45,10 +52,10 @@ public class Main {
                         Ui.println("Corpus could not be loaded at this path. try again.");
                     }
                 }
-                // Does a corpus exist at this location?
+
                 break;
             case 2:
-                // create a new corpus, go to go tp corpus menu where u can import data
+                // create a new corpus, go to go tp corpus menu where you can import data
                 String path = Ui.input("Enter path to save corpus to");
                 Main.ci = new CorpusInstance(path);
                 // by this stage they have to import files into the corpus to continue.
@@ -64,16 +71,31 @@ public class Main {
         }
 
     }
+
+    /**
+     * Return the top N documents with the highest lemma tf-idf scores for the given Sentence
+     * @param jobOffer The sentence that contains the job information
+     * @param corpusInstance The corpus instance you would like to implement scoring for
+     * @param max The N in Top N, return this many values
+     * @return a list of Resumes and their associated lemma tf-idf scores for the given sentence
+     */
     public static List<Map.Entry<Object, Double>> scoreJobOffer(Sentence jobOffer, CorpusInstance corpusInstance,
                                                              int max) {
         //Hashtable<Resume, Double> resumeScores = new Hashtable<>();
         //List<Map.Entry<Resume, Double>> entries = CorpusInstance.sortedByValue(resumeScores);
         return CorpusInstance.topN(CorpusInstance.sortedByValue(corpusInstance.getScores(jobOffer)),max);
     }
+
+    /**
+     * The main function, runs the entire program
+     * @param args Unused arguments that can be passed while running the main function
+     */
     public static void main(String[] args) {
+        // ensure the loaded corpusInstance has data, if it doesn't, require the user to import data to a new
+        // corpusInstance
+        //List<JobDescription> tenK =  JobDescriptionsReader.parseTenK("./src/archives/job_descriptions.csv");
+        //JobDescriptionsReader.write(tenK);
         corpusLoader();
-        // ensure the loaded corpusInstance has data, if it doesnt, require the user to import data here
-        //CorpusInstance corpusInstance = CorpusInstance.loadCorpus("./src/bin/corpus.bin");
         String[] options = {"Find a Candidate", "Upload Resume(s)","Find a Candidate for a Random Job Offer",};
         while(true) {
             int choice = Ui.Menu(options);

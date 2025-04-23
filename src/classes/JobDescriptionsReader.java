@@ -1,37 +1,57 @@
 package classes;
-
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVRecord;
-
-import java.io.FileReader;
-import java.io.Reader;
-import java.util.ArrayList;
+import java.io.*;
 import java.util.List;
 import java.util.Random;
 
 public class JobDescriptionsReader
 {
-    private String dir = "./src/archives/job_descriptions.csv";
-    public List<JobDescription> jobDescriptions = new ArrayList<>();
+//    private String dir = "./src/archives/job_descriptions.csv";
+//    public List<JobDescription> jobDescriptions = new ArrayList<>();
+
+//    public static void write(List<JobDescription> records) {
+//        try {
+//            File file = new File("./job_descriptions.dat");
+//            FileOutputStream fos = new FileOutputStream(file);
+//            ObjectOutputStream oos = new ObjectOutputStream(fos);
+//            oos.writeObject(records);
+//            oos.close();
+//
+//        }
+//        catch(Exception e) {
+//            e.printStackTrace();
+//        }
+//
+//    }
+//    public static List<JobDescription> parseTenK(String dir) {
+//        List<JobDescription> tenK = new ArrayList<>();
+//        try {
+//            Reader r = new FileReader(dir);
+//            Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
+//            int max = 10000;
+//            int count=0;
+//            for (CSVRecord record : records) {
+//                if(tenK.size() > max) {
+//                    break;
+//                }
+//                tenK.add(new JobDescription(record.values()));
+//                count++;
+//            }
+//
+//        }
+//        catch(Exception e) {
+//            e.printStackTrace();
+//        }
+//        return tenK;
+//    }
     public static JobDescription getRandomJobDescription() {
-        String dir = "./src/archives/job_descriptions.csv";
+        String dir = "./data/job_descriptions.dat";
         JobDescription output = null;
         try {
-            Reader r = new FileReader(dir);
-            Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
-            int max = 10000;
-            int randomIndex = new Random().nextInt(max);
-            int count=0;
-            for (CSVRecord record : records) {
-                if(count == randomIndex) {
-                    // get the array for this row, create a new JobDescription from it
-                    output = new JobDescription(record.values());
-                    // then break from the loop
-                    break;
-                }
-                count++;
-            }
-
+            FileInputStream fis = new FileInputStream(dir);
+            ObjectInputStream ois = new ObjectInputStream(fis);
+            List<JobDescription> jobDescriptions = (List<JobDescription>) ois.readObject();
+            int randomIndex = new Random().nextInt(jobDescriptions.size());
+            output = jobDescriptions.get(randomIndex);
         }
         catch(Exception e) {
             e.printStackTrace();
@@ -39,36 +59,10 @@ public class JobDescriptionsReader
         return output;
     }
 
-    public void readFile() {
-        try {
-            Reader r = new FileReader(dir);
-            //BufferedReader br = new BufferedReader(new FileReader(dir));
-            // https://commons.apache.org/proper/commons-csv/apidocs/index.html
-            Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
-            //long size = StreamSupport.stream(records.spliterator(), false).count();
-            int count=0;
-            Ui.reprint(true);
-            for (CSVRecord record : records) {
-                count+=1;
-                Ui.print("Reading Job Offers... ("+count+")");
-                String[] data = record.values();
-                jobDescriptions.add(new JobDescription(data));
-            }
-            Ui.reprint(false);
-//            String[] headers = br.readLine().split(","); // the first line is the headers
-//            String line = br.readLine();
-//            while (line != null) {
-//
-//                String[] data = line.split(",");
-//                jobDescriptions.add(new JobDescription(data));
-//                line = br.readLine();
-//            }
-        }
-        catch(Exception e) {
-            e.printStackTrace();
-        }
-    }
+    /**
+     * Reads Job Descriptions from JobDescriptions File.
+     */
     public JobDescriptionsReader() {
-        readFile();
+
     }
 }
