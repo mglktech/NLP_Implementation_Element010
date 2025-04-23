@@ -81,7 +81,6 @@ public class Main {
             List<Map.Entry<Object, Double>> scores;
             switch(choice) {
                 case 1:
-                    //TODO: type in your job offer
                     String jobOfferStr = Ui.input("Enter Job Offer");
                     jobOffer = new Sentence(jobOfferStr);
                     // Tokenize the given string immediately

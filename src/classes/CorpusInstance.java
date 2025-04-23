@@ -338,6 +338,9 @@ public class CorpusInstance extends Corpus {
         int size = entries.size();
         int offset = size - max;
         if (max < 0) {offset = 0;}
-        return entries.subList(offset, size).reversed();
+        List<Map.Entry<Object, Double>> FinalEntries = entries.subList(offset, size);
+        Collections.reverse(FinalEntries);
+        //return entries.subList(offset, size).reversed();
+        return FinalEntries;
     }
     }
