@@ -135,7 +135,7 @@ public class Sentence  {
             }
         }
         catch(Exception e) {
-            e.printStackTrace();
+            Ui.println("Error instantiating " + modelType);
             return null;
         }
 

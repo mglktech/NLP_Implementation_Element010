@@ -70,14 +70,19 @@ public class Ui {
         double pc = (a/b)*100;
         return String.format("%.2f%%",pc);
     }
+
     /**
-     * Print a line of text to the console with the option of including a timestamp
-     * @param text
-     * The text you want to display
+     * Print a line of text to the console with a timestamp attached.
+     * @param text the text you want to display
      */
     public static void println(CharSequence text) {
         println(text,true);
     }
+    /**
+     * Print a line of text to the console with the option of including a timestamp
+     * @param text The text you want to display
+     * @param timestamp boolean for including the timestamp
+     */
     public static void println(CharSequence text, boolean timestamp) {
         if(timestamp) {
             System.out.println("["+java.time.LocalDateTime.now().format(dateTimeFormat)+"] "+text);

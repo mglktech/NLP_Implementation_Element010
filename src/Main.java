@@ -1,5 +1,4 @@
 import classes.*;
-import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.List;
@@ -81,8 +80,7 @@ public class Main {
      */
     public static List<Map.Entry<Object, Double>> scoreJobOffer(Sentence jobOffer, CorpusInstance corpusInstance,
                                                              int max) {
-        //Hashtable<Resume, Double> resumeScores = new Hashtable<>();
-        //List<Map.Entry<Resume, Double>> entries = CorpusInstance.sortedByValue(resumeScores);
+
         return CorpusInstance.topN(CorpusInstance.sortedByValue(corpusInstance.getScores(jobOffer)),max);
     }
 
@@ -91,10 +89,6 @@ public class Main {
      * @param args Unused arguments that can be passed while running the main function
      */
     public static void main(String[] args) {
-        // ensure the loaded corpusInstance has data, if it doesn't, require the user to import data to a new
-        // corpusInstance
-        //List<JobDescription> tenK =  JobDescriptionsReader.parseTenK("./src/archives/job_descriptions.csv");
-        //JobDescriptionsReader.write(tenK);
         corpusLoader();
         String[] options = {"Find a Candidate", "Upload Resume(s)","Find a Candidate for a Random Job Offer",};
         while(true) {
@@ -111,10 +105,13 @@ public class Main {
                         break;
                     }
                     scores = scoreJobOffer(jobOffer, ci, 10);
+                    int _count=1;
                     for(Map.Entry<Object, Double> entry: scores) {
                         Resume r = (Resume) entry.getKey();
-                        String entryStr = String.format("[%s]: %.2f",r.getFilePath(),entry.getValue());
+                        String entryStr = String.format("#%d: [%s][%s]: %.2f",_count,r.getArchiveName(),r.getFilePath(),
+                                entry.getValue());
                         Ui.println(entryStr);
+                        _count++;
                     }
                     break;
                 case 2:
@@ -132,7 +129,7 @@ public class Main {
                     for(Map.Entry<Object, Double> entry: scores) {
                         count+=1;
                         Resume r = (Resume) entry.getKey();
-                        String entryStr = String.format("#%d > [%s][%s]: %.2f",count,r.getArchiveName(),
+                        String entryStr = String.format("#%d: [%s][%s]: %.2f",count,r.getArchiveName(),
                                 r.getFilePath(),
                                 entry.getValue());
                         Ui.println(entryStr,false);
