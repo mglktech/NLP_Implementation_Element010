@@ -144,7 +144,8 @@ public class CorpusInstance extends Corpus {
                     continue;
                 }
                 String entryName = entry.getName();
-                Ui.print("\r["+counter+"/"+zipFile.size()+"]"+" Extracting " + entryName);
+                String pgBar = ProgressBar.make((double) counter / zipFile.size(), 20);
+                Ui.print("\r"+pgBar+" Extracting " + entryName);
                 InputStream stream = zipFile.getInputStream(entry);
                 ResumeInstance r = new ResumeInstance(archiveName, entryName, stream);
                 // Extract the useful contents from that resume instance
