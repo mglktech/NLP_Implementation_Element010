@@ -12,22 +12,22 @@ import java.io.*;
 import java.util.*;
 
 // https://docs.oracle.com/javase/8/docs/api/java/util/zip/ZipFile.html'
-public class ResumeInstance extends Resume{
+public class ResumeInstance_old extends Resume{
 
     public String file_data; // text
-    private Sentence[] sentences;
+    private Sentence_old[] sentences;
 
     /**
      * Populate this resume instances sentences from its file_data (if not already done)
      */
     public void getSentences() {
         if(this.sentences == null) {
-            String[] sentences = Sentence.SentDetect(this.file_data);
-            List<Sentence> rtn_sentences = new ArrayList<>();
+            String[] sentences = Sentence_old.SentDetect(this.file_data);
+            List<Sentence_old> rtn_sentences = new ArrayList<>();
             for(String sentence : sentences) {
-                rtn_sentences.add(new Sentence(sentence));
+                rtn_sentences.add(new Sentence_old(sentence));
             }
-            this.sentences = rtn_sentences.toArray(new Sentence[0]);
+            this.sentences = rtn_sentences.toArray(new Sentence_old[0]);
         }
     }
 
@@ -36,7 +36,7 @@ public class ResumeInstance extends Resume{
      */
     public void updateLemmaFrequencyTable() {
         Hashtable<String,Integer> lfTable = new Hashtable<>();
-        for(Sentence sentence : this.sentences) {
+        for(Sentence_old sentence : this.sentences) {
             // for each sentence in this resume instance
             for (String f : sentence.filteredLemmas) {
                 // for each token in the sentences filtered lemmas
@@ -75,7 +75,7 @@ public class ResumeInstance extends Resume{
     }
 
     /**
-     * Extract the contents of the input stream into this ResumeInstance's file_data. Uses Apache Tika with a custom
+     * Extract the contents of the input stream into this ResumeInstance_old's file_data. Uses Apache Tika with a custom
      * config to extract text from .pdf, .doc and .docx files.
      * @param stream The input stream of the file you want to parse
      */
@@ -121,7 +121,7 @@ public class ResumeInstance extends Resume{
 
     /**
      * Returns a serializable Resume of this resume instance.
-     * @return Resume of this ResumeInstance
+     * @return Resume of this ResumeInstance_old
      */
     public Resume serialize() {
         // serialize yourself into a resume flat format
@@ -132,7 +132,7 @@ public class ResumeInstance extends Resume{
      * Loads an instance of a given Resume so that it can be configured.
      * @param res The resume you would like to create an instance of
      */
-    public ResumeInstance(Resume res) {
+    public ResumeInstance_old(Resume res) {
         super(res.archive_name, res.file_path);
         this.setLemmaFrequency(res.lemma_frequency);
         if(this.lemma_frequency == null) {
@@ -143,12 +143,12 @@ public class ResumeInstance extends Resume{
     }
 
     /**
-     * Create a ResumeInstance directly from an InputStream, parsing the InputStream upon initialization.
+     * Create a ResumeInstance_old directly from an InputStream, parsing the InputStream upon initialization.
      * @param archiveName The name of the archive the original document is from
      * @param filePath The inner path to the document from within the archive
      * @param fileStream an InputStream of that file so it can be parsed.
      */
-    public ResumeInstance(String archiveName, String filePath, InputStream fileStream) {
+    public ResumeInstance_old(String archiveName, String filePath, InputStream fileStream) {
         super(archiveName,filePath);
         if(filePath.endsWith(".txt")) {
             this.parseTxt(fileStream);

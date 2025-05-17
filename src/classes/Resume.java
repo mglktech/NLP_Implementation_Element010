@@ -2,7 +2,7 @@ package classes;
 import java.io.Serializable;
 import java.util.Hashtable;
 /**
- * Serializable version of ResumeInstance
+ * Serializable version of ResumeInstance_old
  * Just the archive name, file path and lemmaFrequency. No document data stored here, see original document.
  */
 public class Resume implements Serializable{

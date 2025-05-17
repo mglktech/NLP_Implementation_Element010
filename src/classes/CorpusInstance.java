@@ -18,7 +18,7 @@ public class CorpusInstance extends Corpus {
     // is what links tokens to their source resumes.
     // saves and loads its own data from binary files.
     private String path;
-    private Hashtable<String,ResumeInstance> resumeInstances;
+    private Hashtable<String, ResumeInstance_old> resumeInstances;
     /**
      * Find the Term Frequency from a given counted Lemma Frequency
      * @param lemmaFrequency
@@ -69,7 +69,7 @@ public class CorpusInstance extends Corpus {
         this.path = path;
         this.resumeInstances = new Hashtable<>();
         for(Resume r : corpus.resumes.values()) {
-            this.resumeInstances.put(r.file_path,new ResumeInstance(r));
+            this.resumeInstances.put(r.file_path,new ResumeInstance_old(r));
         }
         // create an array of resume instances for each resume in the set
 
@@ -92,7 +92,7 @@ public class CorpusInstance extends Corpus {
      */
 
     public void Import(String directory) throws IOException {
-        ResumeInstance[] additionalInstances = this.extract(directory);
+        ResumeInstance_old[] additionalInstances = this.extract(directory);
         if(this.resumeInstances.isEmpty()) {
             throw new IOException("No resumes could be extracted from the given directory.");
         }
@@ -123,14 +123,14 @@ public class CorpusInstance extends Corpus {
      * Extract the contents of a ZIP file
      * @param src
      * Source of the zip extraction process
-     * Creates a ResumeInstance, which extracts the text from the file stream.
+     * Creates a ResumeInstance_old, which extracts the text from the file stream.
      */
-    private ResumeInstance[] extract(String src) {
+    private ResumeInstance_old[] extract(String src) {
         String archiveName=src.substring(src.lastIndexOf("/")+1);
         if(resumeInstances == null) {
             resumeInstances = new Hashtable<>();
         }
-        List<ResumeInstance> resumes = new ArrayList<>();
+        List<ResumeInstance_old> resumes = new ArrayList<>();
         try {
             ZipFile zipFile = new ZipFile(src);
             int counter = 0;
@@ -145,9 +145,9 @@ public class CorpusInstance extends Corpus {
                 }
                 String entryName = entry.getName();
                 String pgBar = ProgressBar.make((double) counter / zipFile.size(), 20);
-                Ui.print("\r"+pgBar+" Extracting " + entryName);
+                Ui.print("Extracting " + entryName,counter,zipFile.size(),20);
                 InputStream stream = zipFile.getInputStream(entry);
-                ResumeInstance r = new ResumeInstance(archiveName, entryName, stream);
+                ResumeInstance_old r = new ResumeInstance_old(archiveName, entryName, stream);
                 // Extract the useful contents from that resume instance
                 stream.close();
                 if(r.file_data != null) {
@@ -164,7 +164,7 @@ public class CorpusInstance extends Corpus {
         } catch (IOException e) {
             Ui.println("Error extracting zip file " + src + ": " + e.getMessage());
         }
-        return resumes.toArray(new ResumeInstance[0]);
+        return resumes.toArray(new ResumeInstance_old[0]);
 
     }
 
@@ -173,7 +173,8 @@ public class CorpusInstance extends Corpus {
      * lemma Document frequency if a lemma turns up in a specific document
      * @param instances The Resume Instances you would like to get the Lemma frequencies from
      */
-    private void getFrequencies(ResumeInstance[] instances) {
+    private void getFrequencies(ResumeInstance_old[] instances) {
+      // todo: get the frequencies synchronously
         if(this.lemmaFrequency == null) {
             this.lemmaFrequency = new Hashtable<>();
         }
@@ -182,13 +183,13 @@ public class CorpusInstance extends Corpus {
         }
         int counter = 0;
         Ui.reprint(true);
-        for (ResumeInstance r : instances) {
+        for (ResumeInstance_old r : instances) {
             counter+=1;
             if(r.getLemmaFrequency() == null) {
                 r.getSentences();
                 r.updateLemmaFrequencyTable();
             }
-            Ui.print("Tokenizing " + r.file_path,counter,instances.length);
+            Ui.print("Tokenizing " + r.file_path,counter,instances.length,20);
             Hashtable<String,Integer> lemmaFreq = r.getLemmaFrequency();
             Set<String> tokenSet = lemmaFreq.keySet();
             for (String token : tokenSet) {
@@ -217,7 +218,7 @@ public class CorpusInstance extends Corpus {
      * Multiply the Lemma Frequency by the inverse document frequency to get the TF-IDF score for each lemma in the
      * array
      */
-    private void getTfIdfScores(ResumeInstance[] additionalInstances) {
+    private void getTfIdfScores(ResumeInstance_old[] additionalInstances) {
         this.tf_idf_scores = new Hashtable<>();
         this.getFrequencies(additionalInstances); // get a fresh set of frequencies for this.
         for(String lemma : this.lemmaFrequency.keySet()) {
@@ -235,7 +236,7 @@ public class CorpusInstance extends Corpus {
     public Corpus serialize() {
          // serialize the resumes before returning a corpus object
         this.resumes = new Hashtable<>();
-        for(ResumeInstance r : this.resumeInstances.values()) {
+        for(ResumeInstance_old r : this.resumeInstances.values()) {
             this.resumes.put(r.file_path, r.serialize());
 
         }
@@ -284,7 +285,7 @@ public class CorpusInstance extends Corpus {
      * @return A Hashtable of serialized resumes with their associated total lemma scores
      */
     /*
-    Iterate through each lemma in the given Sentence,
+    Iterate through each lemma in the given Sentence_old,
 
      *      Iterate through the key set of all resumes in the corpusInstance,
      *      Get the tf-idf score of the lemma from the corpusInstance,
@@ -292,7 +293,7 @@ public class CorpusInstance extends Corpus {
      *        Multiply the lemma score by the lemma frequency,
      *        Add this value back to ResumeScore under this resume.
      */
-    public Hashtable<Resume,Double> getScores(Sentence sentence) {
+    public Hashtable<Resume,Double> getScores(Sentence_old sentence) {
         Hashtable<Resume, Double> resumeScores = new Hashtable<>();
         String[] offerLemmas = sentence.filteredLemmas;
         Ui.println(String.format(" %d total lemmas in sentence",offerLemmas.length));

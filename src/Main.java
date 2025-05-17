@@ -72,14 +72,14 @@ public class Main {
     }
 
     /**
-     * Return the top N documents with the highest lemma tf-idf scores for the given Sentence
+     * Return the top N documents with the highest lemma tf-idf scores for the given Sentence_old
      * @param jobOffer The sentence that contains the job information
      * @param corpusInstance The corpus instance you would like to implement scoring for
      * @param max The N in Top N, return this many values
      * @return a list of Resumes and their associated lemma tf-idf scores for the given sentence
      */
-    public static List<Map.Entry<Object, Double>> scoreJobOffer(Sentence jobOffer, CorpusInstance corpusInstance,
-                                                             int max) {
+    public static List<Map.Entry<Object, Double>> scoreJobOffer(Sentence_old jobOffer, CorpusInstance corpusInstance,
+                                                                int max) {
 
         return CorpusInstance.topN(CorpusInstance.sortedByValue(corpusInstance.getScores(jobOffer)),max);
     }
@@ -93,12 +93,12 @@ public class Main {
         String[] options = {"Find a Candidate", "Upload Resume(s)","Find a Candidate for a Random Job Offer",};
         while(true) {
             int choice = Ui.Menu(options);
-            Sentence jobOffer;
+            Sentence_old jobOffer;
             List<Map.Entry<Object, Double>> scores;
             switch(choice) {
                 case 1:
                     String jobOfferStr = Ui.input("Enter Job Offer");
-                    jobOffer = new Sentence(jobOfferStr);
+                    jobOffer = new Sentence_old(jobOfferStr);
                     // Tokenize the given string immediately
                     if(jobOffer.filteredLemmas.length == 0) {
                         Ui.println("No tokens could be found for that string.");
@@ -122,7 +122,7 @@ public class Main {
                     jd.print();
                     String jdStr = String.join(" ", jd.job_title,jd.role,jd.job_description,jd.skills,
                             jd.responsibilities);
-                    jobOffer = new Sentence(jdStr);
+                    jobOffer = new Sentence_old(jdStr);
                     scores = scoreJobOffer(jobOffer, ci, 10);
                     int count = 0;
                     Ui.println(" - RESULTS - ",false);
