@@ -2,14 +2,14 @@ package classes;
 
 import opennlp.tools.util.Span;
 
-public class Sentence {
+public class _Sentence {
   // to be a sentence, a class must have:
   private final String data;
   private String[] tokens;
   private String[] posTags;
   private String[] lemmas;
   private Span[] nerTags;
-  public Sentence(String data) {
+  public _Sentence(String data) {
     this.data = data;
   }
 
