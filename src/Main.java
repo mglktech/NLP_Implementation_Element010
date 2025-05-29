@@ -1,87 +1,118 @@
 import classes.*;
 import java.io.IOException;
+import java.sql.*;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.List;
 
 public class Main {
-    public static CorpusInstance ci;
-    /**
-     * Import a ZIP file into the current corpus.
-     * Will extract text from .docx, .txt, and .pdf files.
-     */
-    public static void zipImporter() {
-        boolean validated = false;
-        while(!validated) {
-            String zipDir = Ui.input("Please enter a zip file path");
+    public static PostgreSQL_JDBC postgresql;
+    public static void create_database_connection(String db_name) {
+        String url = String.format("jdbc:postgresql://%s:%s/%s","localhost",
+            "5432",db_name);
+        postgresql = new PostgreSQL_JDBC(url,
+            "JavaApp","0000");
+        // NaturalLanguage
+        // JavaApp
+        // 0000
+
+    }
+   public static void read_archive(Connection conn, Archive archive) {
+       Ui.println("Reading "+archive.getPath()+"...");
+       List<Pair<Document,String>> contents = DocumentParser.extract(conn,archive);
+       Ui.println(archive.getName()+" has " + contents.size() + " records");
+       int max = contents.size();
+       int count = 0;
+       List<ParsedDocument> parsedDocuments = new ArrayList<>();
+       Ui.reprint(true);
+       List<Duration> duration = new ArrayList<>();
+       Duration timeTakenOfLastDocument = Duration.ZERO;
+       Duration allDurations = Duration.ZERO;
+       Duration avgTimeTaken = Duration.ZERO;
+       Duration maxTimeTaken = Duration.ZERO;
+       for(Pair<Document,String> pair : contents) {
+
+           String bar = ProgressBar.make((double) count / max, 20);
+           Ui.print(bar + " Processing Tokens from "+pair.getKey().getPath()+"..." +
+               " (parseTime: "+timeTakenOfLastDocument.toMillis()+"ms / "+
+               avgTimeTaken.toMillis()+"ms avg / "+maxTimeTaken.toMillis()+"ms " +
+               "max)) / "+SqlStatements.cacheSize()+" items");
+           Instant time_start = Instant.now();
+           ParsedDocument result =
+               DocumentParser.prepareSentences(PostgreSQL_JDBC.conn,
+                   pair);
+           Instant time_end = Instant.now();
+           timeTakenOfLastDocument = Duration.between(time_start,time_end);
+           duration.add(timeTakenOfLastDocument);
+           allDurations = allDurations.plus(timeTakenOfLastDocument);
+           avgTimeTaken = allDurations.dividedBy(duration.size());
+           if(timeTakenOfLastDocument.toMillis() > maxTimeTaken.toMillis()) {
+               maxTimeTaken = timeTakenOfLastDocument;
+           }
+           parsedDocuments.add(result);
+           // the above creates a set of prepared statements to upsert all
+           // necessary tokens, lemmas, postags and nertags.
+
+           count+=1;
+       }
+       Ui.reprint(false);
+       Ui.println("Done reading "+archive.getPath());
+   }
+    public static void getRandomCV() {
+        int id = 0;
+        while(id == 0) {
+            String _id = Ui.input("Please enter a unique ID: ");
             try {
-                // open the zip file
-                ci.Import(zipDir);
-                ci.serialize();
-                ci.save();
-                validated = true;
+                id = Integer.parseInt(_id);
             }
-            catch (IOException e) {
+            catch (NumberFormatException e) {
                 Ui.println("Error: " + e.getMessage());
             }
-    }
-
-
-    }
-
-    /**
-     * Ensure the client loads a Corpus, this can be an existing corpus binary or a fresh one.
-     */
-    private static void corpusLoader() {
-        String[] options = {"Load an existing Corpus", "Create a New Corpus"};
-        int option = Ui.Menu(options);
-        Main.ci = null;
-        switch(option) {
-            case 1:
-                // Load an existing corpus
-                // enter the path to a corpus binary
-                // load the corpus binary at this path
-                boolean valid = false;
-                while(!valid) {
-                    String path = Ui.input("Enter path to load corpus from");
-                    try {
-                        Main.ci = CorpusInstance.load(path);
-                        valid = true;
-                    }
-                    catch(Exception e) {
-                        Ui.println("Corpus could not be loaded at this path. try again.");
-                    }
-                }
-
-                break;
-            case 2:
-                // create a new corpus, go to go tp corpus menu where you can import data
-                String path = Ui.input("Enter path to save corpus to");
-                Main.ci = new CorpusInstance(path);
-                // by this stage they have to import files into the corpus to continue.
-                Ui.println("You must provide a ZIP file to import into the new corpus.");
-                // validate the ZIP file exists
-                zipImporter();
-
-                // it won't have any data in it, the user must be directed to import some data
-                break;
-            default:
-                Ui.println("Invalid option");
-                corpusLoader(); // re-run the corpus menu
         }
+        try {
+            assert postgresql != null;
+            postgresql.connect();
+            List<Integer> sentence_ids = new ArrayList<>();
+            String query = "SELECT id FROM sentences WHERE document_id = "+id+
+                " ORDER BY id";
+            Statement s = PostgreSQL_JDBC.conn.createStatement();
+            ResultSet rs = s.executeQuery(query);
+            while(rs.next()) {
+                sentence_ids.add(rs.getInt("id"));
+            }
+            int min = sentence_ids.getFirst();
+            int max = sentence_ids.getLast();
+            PreparedStatement nextStatement =
+                PostgreSQL_JDBC.conn.prepareStatement("""
+                select index.sentence_id,
+                index.word_id,
+                tokens.data AS token_data,
+                postags.data AS postag_data,
+                lemmas.data as lemma_data
+                from index
+                join words on index.word_id = words.id
+                join tokens on words.token_id = tokens.id
+                join postags on words.postag_id = postags.id
+                join lemmas on words.lemma_id = lemmas.id
+                where sentence_id between ? and ?;""");
+            nextStatement.setInt(1, min);
+            nextStatement.setInt(2, max);
+            ResultSet r_s = nextStatement.executeQuery();
+            int lastSentenceId = 0;
+            while(r_s.next()) {
+                if(lastSentenceId < r_s.getInt("sentence_id")) {
+                    lastSentenceId = r_s.getInt("sentence_id");
+                    System.out.print("\n");
+                }
+                System.out.print(r_s.getString("token_data")+" ");
+            }
 
-    }
 
-    /**
-     * Return the top N documents with the highest lemma tf-idf scores for the given Sentence_old
-     * @param jobOffer The sentence that contains the job information
-     * @param corpusInstance The corpus instance you would like to implement scoring for
-     * @param max The N in Top N, return this many values
-     * @return a list of Resumes and their associated lemma tf-idf scores for the given sentence
-     */
-    public static List<Map.Entry<Object, Double>> scoreJobOffer(Sentence_old jobOffer, CorpusInstance corpusInstance,
-                                                                int max) {
 
-        return CorpusInstance.topN(CorpusInstance.sortedByValue(corpusInstance.getScores(jobOffer)),max);
+        } catch (SQLException | ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -89,53 +120,17 @@ public class Main {
      * @param args Unused arguments that can be passed while running the main function
      */
     public static void main(String[] args) {
-        corpusLoader();
-        String[] options = {"Find a Candidate", "Upload Resume(s)","Find a Candidate for a Random Job Offer",};
+        create_database_connection("NaturalLanguage");
+        String[] options = {"Random CV", "Input ID"};
         while(true) {
             int choice = Ui.Menu(options);
-            Sentence_old jobOffer;
-            List<Map.Entry<Object, Double>> scores;
             switch(choice) {
                 case 1:
-                    String jobOfferStr = Ui.input("Enter Job Offer");
-                    jobOffer = new Sentence_old(jobOfferStr);
-                    // Tokenize the given string immediately
-                    if(jobOffer.filteredLemmas.length == 0) {
-                        Ui.println("No tokens could be found for that string.");
-                        break;
-                    }
-                    scores = scoreJobOffer(jobOffer, ci, 10);
-                    int _count=1;
-                    for(Map.Entry<Object, Double> entry: scores) {
-                        Resume r = (Resume) entry.getKey();
-                        String entryStr = String.format("#%d: [%s][%s]: %.2f",_count,r.getArchiveName(),r.getFilePath(),
-                                entry.getValue());
-                        Ui.println(entryStr);
-                        _count++;
-                    }
-                    break;
+                    // pull a random CV with id
+                    getRandomCV();
+                  break;
                 case 2:
-                    zipImporter();
-                    break;
-                case 3:
-                    JobDescription jd = JobDescriptionsReader.getRandomJobDescription();
-                    jd.print();
-                    String jdStr = String.join(" ", jd.job_title,jd.role,jd.job_description,jd.skills,
-                            jd.responsibilities);
-                    jobOffer = new Sentence_old(jdStr);
-                    scores = scoreJobOffer(jobOffer, ci, 10);
-                    int count = 0;
-                    Ui.println(" - RESULTS - ",false);
-                    for(Map.Entry<Object, Double> entry: scores) {
-                        count+=1;
-                        Resume r = (Resume) entry.getKey();
-                        String entryStr = String.format("#%d: [%s][%s]: %.2f",count,r.getArchiveName(),
-                                r.getFilePath(),
-                                entry.getValue());
-                        Ui.println(entryStr,false);
-                    }
-                    Ui.println(" - End of Results - ",false);
-
+                    String selection = Ui.input("Enter CV ID (1-2400: ");
                     break;
             }
         }
