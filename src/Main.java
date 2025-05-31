@@ -1,4 +1,6 @@
 import classes.*;
+import opennlp.tools.cmdline.postag.POSTaggerFineGrainedReportListener;
+
 import java.io.IOException;
 import java.sql.*;
 import java.time.Duration;
@@ -7,16 +9,15 @@ import java.util.*;
 import java.util.List;
 
 public class Main {
-    public static PostgreSQL_JDBC postgresql;
+  public static PostgreSQL_JDBC db;
     public static void create_database_connection(String db_name) {
         String url = String.format("jdbc:postgresql://%s:%s/%s","localhost",
             "5432",db_name);
-        postgresql = new PostgreSQL_JDBC(url,
+        db = new PostgreSQL_JDBC(url,
             "JavaApp","0000");
         // NaturalLanguage
         // JavaApp
-        // 0000
-
+        // 000
     }
    public static void read_archive(Connection conn, Archive archive) {
        Ui.println("Reading "+archive.getPath()+"...");
@@ -59,34 +60,38 @@ public class Main {
        Ui.reprint(false);
        Ui.println("Done reading "+archive.getPath());
    }
-    public static void getRandomCV() {
-        int id = 0;
-        while(id == 0) {
-            String _id = Ui.input("Please enter a unique ID: ");
-            try {
-                id = Integer.parseInt(_id);
-            }
-            catch (NumberFormatException e) {
-                Ui.println("Error: " + e.getMessage());
-            }
-        }
+   public static void setup() {
+      
+   }
+   public static Integer[] getSentencesForDocument(int document_id) {
+     List<Integer> sentence_ids = new ArrayList<>();
+     try {
+
+
+       String query =
+           "SELECT id FROM sentences WHERE document_id = " + document_id +
+               " ORDER BY id";
+       Statement s = PostgreSQL_JDBC.conn.createStatement();
+       ResultSet rs = s.executeQuery(query);
+       //s.close();
+       while (rs.next()) {
+         assert false;
+         sentence_ids.add(rs.getInt("id"));
+       }
+       rs.close();
+       s.close();
+     } catch (Exception e) {
+       e.printStackTrace();
+     }
+     return sentence_ids.toArray(new Integer[0]);
+   }
+   public static ResultSet getWordData(int sentence_id_min,
+                                       int sentence_id_max) {
+
         try {
-            assert postgresql != null;
-            postgresql.connect();
-            List<Integer> sentence_ids = new ArrayList<>();
-            String query = "SELECT id FROM sentences WHERE document_id = "+id+
-                " ORDER BY id";
-            Statement s = PostgreSQL_JDBC.conn.createStatement();
-            ResultSet rs = s.executeQuery(query);
-            while(rs.next()) {
-                sentence_ids.add(rs.getInt("id"));
-            }
-            int min = sentence_ids.getFirst();
-            int max = sentence_ids.getLast();
             PreparedStatement nextStatement =
                 PostgreSQL_JDBC.conn.prepareStatement("""
                 select index.sentence_id,
-                index.word_id,
                 tokens.data AS token_data,
                 postags.data AS postag_data,
                 lemmas.data as lemma_data
@@ -96,44 +101,98 @@ public class Main {
                 join postags on words.postag_id = postags.id
                 join lemmas on words.lemma_id = lemmas.id
                 where sentence_id between ? and ?;""");
-            nextStatement.setInt(1, min);
-            nextStatement.setInt(2, max);
-            ResultSet r_s = nextStatement.executeQuery();
+            nextStatement.setInt(1, sentence_id_min);
+            nextStatement.setInt(2, sentence_id_max);
+            return nextStatement.executeQuery();
+        }
+        catch(Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+
+   }
+   public static int getUserDefinedId() {
+     int id = 0;
+     while(id == 0) {
+       String _id = Ui.input("Please enter a unique ID: ");
+       try {
+         id = Integer.parseInt(_id);
+       }
+       catch (NumberFormatException e) {
+         Ui.println("Error: " + e.getMessage());
+       }
+     }
+     return id;
+   }
+    public static void findCVById() {
+        int id = getUserDefinedId();
+        try {
+
+            Integer[] sentences = getSentencesForDocument(id);
+            if(sentences.length == 0) {
+                Ui.println("No sentence data found for document " + id);
+                return;
+            }
+            int min = sentences[0];
+            int max = sentences[sentences.length-1];
+            ResultSet wordData = getWordData(min, max);
+
             int lastSentenceId = 0;
-            while(r_s.next()) {
-                if(lastSentenceId < r_s.getInt("sentence_id")) {
-                    lastSentenceId = r_s.getInt("sentence_id");
+            while(wordData.next()) {
+                if(lastSentenceId < wordData.getInt("sentence_id")) {
+                    lastSentenceId = wordData.getInt("sentence_id");
                     System.out.print("\n");
                 }
-                System.out.print(r_s.getString("token_data")+" ");
+                System.out.print(wordData.getString("token_data")+" ");
             }
-
-
-
-        } catch (SQLException | ClassNotFoundException e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
+    public static void findJobDescriptionById() {
+      int id = getUserDefinedId();
+      String[] cols = JobDescription.find(id);
+      assert cols != null;
+      JobDescription.print(cols);
 
+    }
+  public static void apply_latest_patch() {
+    // read the job descriptions from zip and put them into the database.
+
+      JobDescription.create_table();
+      JobDescription.extract_csv("./src/archives/job_descriptions.csv");
+      Ui.println("Completed!");
+
+
+  }
     /**
      * The main function, runs the entire program
      * @param args Unused arguments that can be passed while running the main function
      */
-    public static void main(String[] args) {
+
+    public static void main(String[] args) throws SQLException {
         create_database_connection("NaturalLanguage");
-        String[] options = {"Random CV", "Input ID"};
+      try {
+        db.connect();
+      }
+      catch(Exception e) {
+        e.printStackTrace();
+      }
+      BasicIdClass.setConnection(PostgreSQL_JDBC.conn);
+        //apply_latest_patch();
+        String[] options = {"Browse CV", "Find Job Description"};
         while(true) {
             int choice = Ui.Menu(options);
             switch(choice) {
-                case 1:
-                    // pull a random CV with id
-                    getRandomCV();
+                case 1:findCVById();
                   break;
-                case 2:
-                    String selection = Ui.input("Enter CV ID (1-2400: ");
-                    break;
+              case 2: findJobDescriptionById();
+              break;
+              default:
+                throw new IllegalStateException("Unexpected value: " + choice);
             }
         }
+
 
 
     }

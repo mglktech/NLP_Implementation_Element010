@@ -5,6 +5,13 @@ import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.Set;
 
+enum SqlEnums {
+  SELECT(0), INSERT(1);
+
+  SqlEnums(int i) {
+  }
+}
+
 public interface SqlStatements {
   // Create, read, update, delete.
   //int getDatabaseId(Connection conn);

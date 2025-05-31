@@ -27,17 +27,23 @@ import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Enumeration;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+enum Detector {
+  SENTENCE(0), TOKEN(1), POS(2), LEMMA(3), NER_DATE(4),
+  NER_LOCATION(5), NER_MONEY(6), NER_ORG(7), NER_PERCENT(8),
+  NER_PERSON(9), NER_TIME(10);
+
+  Detector(int i) {
+  }
+}
 
 public class DocumentParser {
   private static final SentenceDetectorME sentenceDetector =
       (SentenceDetectorME) instanceOf(Detector.SENTENCE);
-  private static final NameFinderME[] nameFinders = {
+  public static final NameFinderME[] nameFinders = {
       (NameFinderME) instanceOf(Detector.NER_DATE),
       (NameFinderME) instanceOf(Detector.NER_LOCATION),
       (NameFinderME) instanceOf(Detector.NER_MONEY),
@@ -76,6 +82,52 @@ public class DocumentParser {
       }
     }
     return true;
+  }
+
+  public static PreparedStatement insertMany(Connection conn,String tableName
+      , String[] columns, List<String[]> values) {
+
+    StringBuilder query = new StringBuilder("INSERT INTO " + tableName + " (");
+    for (int i = 0; i < columns.length; i++) {
+      if (i == columns.length - 1) {
+        query.append(columns[i]);
+        break;
+      }
+      query.append(columns[i] + ", ");
+    }
+    query.append(") VALUES (");
+
+    for (int i = 0; i < values.size(); i++) {
+      query.append("(");
+      for (int j = 0; j < values.get(i).length; j++) {
+        if (j == columns.length - 1) {
+          query.append("?");
+          break;
+        }
+        query.append("?, ");
+      }
+      if (i == values.size() - 1) {
+        query.append(")");
+        continue;
+      }
+      query.append("), ");
+    }
+
+    try {
+      PreparedStatement ps = conn.prepareStatement(query.toString());
+      int count = 0;
+      for (int i = 0; i < values.size() * columns.length; i += columns.length) {
+        String[] _values = values.get(count);
+        count++;
+        for(int j = 0; j < _values.length; j++) {
+          ps.setString(i + j + 1, _values[j]);
+        }
+      }
+
+      return ps;
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
+    }
   }
 
   public static PreparedStatement insertManyIndex(Connection conn,

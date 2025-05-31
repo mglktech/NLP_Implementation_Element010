@@ -1,11 +1,34 @@
 package classes;
 
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVRecord;
+import org.apache.tika.sax.BodyContentHandler;
+
+import java.io.FileReader;
+import java.io.InputStream;
+import java.io.Reader;
 import java.io.Serializable;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 // https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset?resource=download
 // The following class is a copy of the descriptions for each column in the dataset, copied directly from the Data Card.
 // This is the work of Ravender Singh Rana used under the License CC0: Public Domain
-public class JobDescription implements Serializable {
+public class JobDescription extends BasicIdClass {
+  public static final String tableName = "job_descriptions";
+  public static final String[] columns = {"job_id", "experience",
+      "qualifications", "salary_range", "location", "country", "latitude",
+      "longitude", "work_type", "company_size", "job_posting_date",
+      "preference", "contact_person", "contact", "job_title", "role",
+      "job_portal", "job_description", "benefits", "skills",
+      "responsibilities", "company_name", "company_profile"};
   public String job_id; // A unique identifier for each job posting.
   public String experience; // The required or preferred years of experience for the job.
   public String qualifications; // The educational qualifications needed for the job.
@@ -30,7 +53,92 @@ public class JobDescription implements Serializable {
   public String company_name; // The name of the hiring company.
   public String company_profile; // A brief overview of the company's background and mission.
   // we probably won't be using all of these in our final dataset, just wanted a good base class
-
+  public static void create_table() {
+    try {
+      PreparedStatement create_job_descriptions =
+          PostgreSQL_JDBC.conn.prepareStatement("""
+      CREATE TABLE IF NOT EXISTS job_descriptions (
+      id SERIAL PRIMARY KEY,
+      job_id VARCHAR(255) NOT NULL,
+      experience TEXT NOT NULL,
+      qualifications TEXT NOT NULL,
+      salary_range VARCHAR(255) NOT NULL,
+      location VARCHAR(255) NOT NULL,
+      country VARCHAR(255) NOT NULL,
+      latitude VARCHAR(255) NOT NULL,
+      longitude VARCHAR(255) NOT NULL,
+      work_type TEXT NOT NULL,
+      company_size VARCHAR(255) NOT NULL,
+      job_posting_date VARCHAR(255) NOT NULL,
+      preference TEXT NOT NULL,
+      contact_person TEXT NOT NULL,
+      contact TEXT NOT NULL,
+      job_title TEXT NOT NULL,
+      role TEXT NOT NULL,
+      job_portal TEXT NOT NULL,
+      job_description TEXT NOT NULL,
+      benefits TEXT NOT NULL,
+      skills TEXT NOT NULL,
+      responsibilities TEXT NOT NULL,
+      company_name TEXT NOT NULL,
+      company_profile TEXT NOT NULL)""");
+      create_job_descriptions.executeUpdate();
+      create_job_descriptions.close();
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
+    }
+  }
+  public static String[] find(int id) {
+    try {
+      PreparedStatement p = PostgreSQL_JDBC.conn.prepareStatement(
+          "SELECT * FROM job_descriptions WHERE id = ?");
+      p.setInt(1, id);
+      ResultSet rs = p.executeQuery();
+      rs.next();
+      String[] row = new String[5];
+      row[0] = rs.getString("job_title");
+      row[1] = rs.getString("role");
+      row[2] = rs.getString("job_description");
+      row[3] = rs.getString("skills");
+      row[4] = rs.getString("responsibilities");
+      return row;
+    }
+    catch(Exception e) {
+      e.printStackTrace();
+    }
+    return null;
+  }
+  public static void extract_csv(String path) {
+    Ui.reprint(true);
+    try {
+      BasicIdClass.setConnection(PostgreSQL_JDBC.conn);
+      Reader r = new FileReader(path);
+      Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
+      List<String[]> valuesToInsert = new ArrayList<>();
+      int iterCount = 0;
+      int count = 0;
+      for (CSVRecord record : records) {
+        if(count == 0) {
+          count++;
+          continue; // ignore the first roq this is the header
+        }
+        iterCount+=1;
+        //JobDescription jd = new JobDescription(record.values());
+        String insertStr = SqlStatements.QueryBuilder(PostgreSQL_JDBC.conn,
+            SqlEnums.INSERT,JobDescription.tableName,JobDescription.columns,
+            record.values());
+        PostgreSQL_JDBC.conn.createStatement().execute(insertStr);
+        Ui.print("number "+count);
+      //  valuesToInsert.add(record.values());
+        count++;
+      }
+      //DocumentParser.insertMany(PostgreSQL_JDBC.conn,JobDescription.tableName
+      //    ,JobDescription.columns,valuesToInsert.toArray(new String[0][]));
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+    Ui.reprint(false);
+  }
   /**
    * The following class is a copy of the descriptions for each column in the dataset, copied directly from the
    * Data Card at https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset. This is the work of
@@ -39,7 +147,7 @@ public class JobDescription implements Serializable {
    * @param data The raw string set provided by the CSV parser
    */
   public JobDescription(String[] data) {
-
+    super(tableName,columns,data);
     this.job_id = data[0];
     this.experience = data[1];
     this.qualifications = data[2];
@@ -65,17 +173,24 @@ public class JobDescription implements Serializable {
     this.company_profile = data[22];
     // System.out.println("Job ID: " + this.job_id + " created.");
   }
-
   /**
    * Print out the job description nicely.
    */
   public void print() {
+    print(this.job_title,this.role,this.job_description,this.skills,
+        this.responsibilities);
+  }
+  public static void print(String[] cols) {
+    print(cols[0],cols[1],cols[2],cols[3],cols[4]);
+  }
+  public static void print(String job_title, String job_role,
+                     String job_description, String skills, String responsibilities) {
     Ui.println(" --- Job Description ---", false);
-    Ui.println("Job Title: " + this.job_title, false);
-    Ui.println("Role: " + this.role, false);
-    Ui.println("Job Description: " + this.job_description, false);
-    Ui.println("Skills: " + this.skills, false);
-    Ui.println("Responsibilities: " + this.responsibilities, false);
+    Ui.println("Job Title: " + job_title, false);
+    Ui.println("Role: " + job_role, false);
+    Ui.println("Job Description: " + job_description, false);
+    Ui.println("Skills: " + skills, false);
+    Ui.println("Responsibilities: " + responsibilities, false);
     Ui.println(" --- End Job Description --- ", false);
   }
 }

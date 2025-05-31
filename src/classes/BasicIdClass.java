@@ -1,6 +1,8 @@
 package classes;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.Hashtable;
 
 public abstract class BasicIdClass implements SqlStatements {
@@ -34,6 +36,7 @@ public abstract class BasicIdClass implements SqlStatements {
 
 
   }
+
 
   public static void setConnection(Connection conn) {
     BasicIdClass.conn = conn;
