@@ -1,15 +1,16 @@
 package classes;
 
+import classes.jobs.SqlEnums;
+import classes.jobs.SqlStatements;
+
 import java.sql.*;
-import java.time.*;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 
 public class PostgreSQL_JDBC {
   private static final String driverName = "org.postgresql.Driver";
   // Constructor implementation https://www.tutorialspoint.com/postgresql/postgresql_java.htm
-  public static Connection conn = null;
+  public Connection conn = null;
   private static Hashtable<String, String[]> cache;
   private final String url;
   private final String username;
@@ -64,30 +65,7 @@ public class PostgreSQL_JDBC {
   }
 
   public static void main_program() {
-    PostgreSQL_JDBC db = new PostgreSQL_JDBC("jdbc:postgresql" +
-        "://localhost:5432/NaturalLanguage",
-        "JavaApp", "0000");
-    try {
-      db.connect();
-      System.out.println("Connected to PostgreSQL");
-      db.createTables(conn);
-      BasicIdClass.setConnection(conn);
-    } catch (Exception e) {
-      // db could not connect
-      Ui.println("Could not connect to database. Exiting");
-      System.exit(404);
-    }
-    //Archive archive = new Archive("CV_Corpus","./src/archives/archive" +
-    //    ".zip");
 
-
-    try {
-      db.disconnect();
-    } catch (Exception e) {
-      // could not disconnect
-      Ui.println("Could not disconnect from database. Exiting");
-      System.exit(404);
-    }
   }
 
   public static void main(String[] args) throws SQLException {

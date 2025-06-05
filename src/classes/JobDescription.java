@@ -1,22 +1,18 @@
 package classes;
 
+import classes.jobs.SqlEnums;
+import classes.jobs.SqlStatements;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
-import org.apache.tika.sax.BodyContentHandler;
 
 import java.io.FileReader;
-import java.io.InputStream;
 import java.io.Reader;
-import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.List;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 // https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset?resource=download
 // The following class is a copy of the descriptions for each column in the dataset, copied directly from the Data Card.
@@ -53,10 +49,10 @@ public class JobDescription extends BasicIdClass {
   public String company_name; // The name of the hiring company.
   public String company_profile; // A brief overview of the company's background and mission.
   // we probably won't be using all of these in our final dataset, just wanted a good base class
-  public static void create_table() {
+  public static void create_table(Connection conn) {
     try {
       PreparedStatement create_job_descriptions =
-          PostgreSQL_JDBC.conn.prepareStatement("""
+          conn.prepareStatement("""
       CREATE TABLE IF NOT EXISTS job_descriptions (
       id SERIAL PRIMARY KEY,
       job_id VARCHAR(255) NOT NULL,
@@ -88,19 +84,38 @@ public class JobDescription extends BasicIdClass {
       throw new RuntimeException(e);
     }
   }
-  public static String[] find(int id) {
+  public static String[] find(Connection conn,int id) {
     try {
-      PreparedStatement p = PostgreSQL_JDBC.conn.prepareStatement(
+      PreparedStatement p = conn.prepareStatement(
           "SELECT * FROM job_descriptions WHERE id = ?");
       p.setInt(1, id);
       ResultSet rs = p.executeQuery();
       rs.next();
-      String[] row = new String[5];
-      row[0] = rs.getString("job_title");
-      row[1] = rs.getString("role");
-      row[2] = rs.getString("job_description");
-      row[3] = rs.getString("skills");
-      row[4] = rs.getString("responsibilities");
+      String[] row = new String[] {
+          rs.getString("experience"),
+          rs.getString("qualifications"),
+          rs.getString("salary_range"),
+          rs.getString("location"),
+          rs.getString("country"),
+          rs.getString("latitude"),
+          rs.getString("longitude"),
+          rs.getString("work_type"),
+          rs.getString("company_size"),
+          rs.getString("job_posting_date"),
+          rs.getString("preference"),
+          rs.getString("job_title"),
+          rs.getString("role"),
+          rs.getString("job_portal"),
+          rs.getString("job_description"),
+          rs.getString("benefits"),
+          rs.getString("skills"),
+          rs.getString("responsibilities"),
+          rs.getString("company_name"),
+          rs.getString("company_profile")
+
+      };
+      rs.close();
+
       return row;
     }
     catch(Exception e) {
@@ -108,10 +123,10 @@ public class JobDescription extends BasicIdClass {
     }
     return null;
   }
-  public static void extract_csv(String path) {
+  public static void extract_csv(Connection conn,String path) {
     Ui.reprint(true);
     try {
-      BasicIdClass.setConnection(PostgreSQL_JDBC.conn);
+      BasicIdClass.setConnection(conn);
       Reader r = new FileReader(path);
       Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
       List<String[]> valuesToInsert = new ArrayList<>();
@@ -124,10 +139,10 @@ public class JobDescription extends BasicIdClass {
         }
         iterCount+=1;
         //JobDescription jd = new JobDescription(record.values());
-        String insertStr = SqlStatements.QueryBuilder(PostgreSQL_JDBC.conn,
+        String insertStr = SqlStatements.QueryBuilder(conn,
             SqlEnums.INSERT,JobDescription.tableName,JobDescription.columns,
             record.values());
-        PostgreSQL_JDBC.conn.createStatement().execute(insertStr);
+        conn.createStatement().execute(insertStr);
         Ui.print("number "+count);
       //  valuesToInsert.add(record.values());
         count++;

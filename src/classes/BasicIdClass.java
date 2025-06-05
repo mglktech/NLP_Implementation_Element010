@@ -1,9 +1,9 @@
 package classes;
 
+import classes.jobs.SqlEnums;
+import classes.jobs.SqlStatements;
+
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.Hashtable;
 
 public abstract class BasicIdClass implements SqlStatements {
   private static Connection conn;

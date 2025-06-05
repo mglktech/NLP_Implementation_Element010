@@ -1,5 +1,6 @@
 package classes;
 
+import classes.jobs.SqlStatements;
 import opennlp.tools.lemmatizer.LemmatizerME;
 import opennlp.tools.lemmatizer.LemmatizerModel;
 import opennlp.tools.namefind.NameFinderME;

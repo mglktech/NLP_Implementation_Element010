@@ -1,16 +1,11 @@
-package classes;
+package classes.jobs;
+
+import classes.Ui;
 
 import java.sql.*;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.Set;
-
-enum SqlEnums {
-  SELECT(0), INSERT(1);
-
-  SqlEnums(int i) {
-  }
-}
 
 public interface SqlStatements {
   // Create, read, update, delete.
@@ -49,7 +44,7 @@ public interface SqlStatements {
 
   static String QueryBuilder(Connection conn, SqlEnums command,
                              String tableName,
-                             String[] columns, String[] data) {
+                             String[] columns, String[] column_data) {
     StringBuilder query = new StringBuilder();
 
     switch (command) {
@@ -63,6 +58,17 @@ public interface SqlStatements {
           query.append(columns[i] + " = ? AND ");
         }
         break;
+      case SELECT_ALL:
+        query.append("SELECT * FROM " + tableName + " WHERE ");
+        for (int i = 0; i < columns.length; i++) {
+          if (i == columns.length - 1) {
+            query.append(columns[i] + " = ?");
+            break;
+          }
+          query.append(columns[i] + " = ? AND ");
+        }
+        break;
+
       case INSERT:
         query.append("INSERT INTO " + tableName + "(");
         for (int i = 0; i < columns.length; i++) {
@@ -87,7 +93,7 @@ public interface SqlStatements {
     try {
       PreparedStatement ps = conn.prepareStatement(query.toString());
       for (int i = 0; i < columns.length; i++) {
-        ps.setString(i + 1, data[i]);
+        ps.setString(i + 1, column_data[i]);
       }
       return ps.toString();
     } catch (SQLException e) {
