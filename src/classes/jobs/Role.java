@@ -2,12 +2,45 @@ package classes.jobs;
 
 import java.sql.Connection;
 
-public class Role extends _data_class {
+public class Role extends _id_class {
   private static final String tableName = "roles";
-  public Role(Connection conn,String role_name) {
-    super(conn,tableName,role_name);
+  public static final String[] columns = {"title_id","name","skills",
+      "responsibilities", "description"};
+  private final int title_id;
+  private final String name;
+  private final String skills;
+  private final String responsibilities;
+  private final String description;
+  public Role(Connection conn, int title_id,String name, String skills,
+              String responsibilities, String description) {
+    super(conn,tableName,columns,new String[]{Integer.toString(title_id),
+        name,skills,responsibilities,description});
+    this.title_id = title_id;
+    this.name = name;
+    this.skills = skills;
+    this.responsibilities = responsibilities;
+    this.description = description;
   }
-  public Role(Connection conn, int id) {
-    super(conn,id,tableName);
+  public Role(Connection conn,int id) {
+    super(conn,id,tableName,columns);
+    String[] columnData = this.getColumn_data();
+    this.title_id = Integer.parseInt(columnData[0]);
+    this.name = columnData[1];
+    this.skills = columnData[2];
+    this.responsibilities = columnData[3];
+    this.description = columnData[4];
   }
+  public int getTitleId() {
+    return title_id;
+  }
+  public String getSkills() {
+    return skills;
+  }
+  public String getResponsibilities() {
+    return responsibilities;
+  }
+  public String getDescription() {
+    return description;
+  }
+
 }

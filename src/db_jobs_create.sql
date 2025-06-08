@@ -1,3 +1,8 @@
+-- Job 141557 of 1620049 > |█▋                  |8.74%
+-- Process finished with exit code 130 (I ended it)
+-- Need to quash Coordinates, Locations, Experiences
+-- Profiles, Salaries. All of these tables have a 1:1 reference
+-- to the inputted job descriptions, this is not their intended purpose
 create table if not exists work_types (
    id serial primary key,
    data varchar(255) unique not null
@@ -30,11 +35,11 @@ create table if not exists portals (
     id serial primary key,
     data varchar(255) unique not null
 );
-create table if not exists roles (
-    id serial primary key,
-    data varchar(255) unique not null
-
-);
+-- create table if not exists roles (
+--     id serial primary key,
+--     data varchar(255) unique not null
+--
+-- );
 create table if not exists titles (
     id serial primary key,
     data varchar(255) unique not null
@@ -61,15 +66,14 @@ create table if not exists companies (
     size int not null
 );
 -- level 2 tables
-create table if not exists jobs (
+create table if not exists roles (
     id serial primary key,
     title_id int not null,
-    role_id int not null,
-    skills text not null,
-    responsibilities text not null,
-    description text not null,
-    foreign key(title_id) references titles(id),
-    foreign key(role_id) references roles(id)
+    name text unique not null,
+    skills text unique not null,
+    responsibilities text unique not null,
+    description text unique not null,
+    foreign key(title_id) references titles(id)
 );
 create table if not exists locations (
     id serial primary key,
@@ -102,7 +106,7 @@ create table if not exists posts (
     location_id int not null,
     coordinate_id int not null,
     work_type_id int not null,
-    job_id int not null,
+    role_id int not null,
     portal_id int not null,
     company_id int not null,
     foreign key (preference_id) references post_preferences(id),
@@ -112,7 +116,7 @@ create table if not exists posts (
     foreign key (location_id) references locations(id),
     foreign key (coordinate_id) references coordinates(id),
     foreign key (work_type_id) references work_types(id),
-    foreign key (job_id) references jobs(id),
+    foreign key (role_id) references roles(id),
     foreign key (portal_id) references portals(id),
     foreign key (company_id) references companies(id)
 );

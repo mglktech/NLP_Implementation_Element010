@@ -7,21 +7,21 @@ public class Post extends _id_class{
   public static final String tableName = "posts";
   public static final String[] columns = {"posting_date","preference_id",
       "experience_id","qualification_id","salary_id","location_id",
-      "coordinate_id","work_type_id","job_id","portal_id","company_id"};
+      "coordinate_id","work_type_id","role_id","portal_id","company_id"};
   private final Date posting_date;
   private final int preference_id, experience_id,qualification_id,salary_id,
-      location_id,coordinate_id,work_type_id,job_id,portal_id,company_id;
+      location_id,coordinate_id,work_type_id,role_id,portal_id,company_id;
 
   public Post(Connection conn, Date posting_date, int preference_id,
               int experience_id,
               int qualification_id, int salary_id, int location_id,
-              int coordinate_id, int work_type_id, int job_id, int portal_id,
+              int coordinate_id, int work_type_id, int role_id, int portal_id,
               int company_id) {
     super(conn,tableName,columns,new String[]{posting_date.toString(),
         Integer.toString(preference_id),Integer.toString(experience_id),
         Integer.toString(qualification_id),Integer.toString(salary_id),
         Integer.toString(location_id),Integer.toString(coordinate_id),
-        Integer.toString(work_type_id),Integer.toString(job_id),
+        Integer.toString(work_type_id),Integer.toString(role_id),
         Integer.toString(portal_id),Integer.toString(company_id)});
     this.posting_date = posting_date;
     this.preference_id = preference_id;
@@ -31,7 +31,7 @@ public class Post extends _id_class{
     this.location_id = location_id;
     this.coordinate_id = coordinate_id;
     this.work_type_id = work_type_id;
-    this.job_id = job_id;
+    this.role_id = role_id;
     this.portal_id = portal_id;
     this.company_id = company_id;
   }
@@ -46,7 +46,7 @@ public class Post extends _id_class{
     this.location_id = Integer.parseInt(columnData[6]);
     this.coordinate_id = Integer.parseInt(columnData[7]);
     this.work_type_id = Integer.parseInt(columnData[8]);
-    this.job_id = Integer.parseInt(columnData[9]);
+    this.role_id = Integer.parseInt(columnData[9]);
     this.portal_id = Integer.parseInt(columnData[10]);
     this.company_id = Integer.parseInt(columnData[11]);
   }
@@ -83,8 +83,8 @@ public class Post extends _id_class{
     return work_type_id;
   }
 
-  public int getJob_id() {
-    return job_id;
+  public int getRole_id() {
+    return role_id;
   }
 
   public int getPortal_id() {

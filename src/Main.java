@@ -213,17 +213,23 @@ public class Main {
       Date post_date = Date.valueOf(column_data[9]);
       Preference post_pref = new Preference(conn,column_data[10]);
       Title title = new Title(conn,column_data[11]);
-      Role role = new Role(conn,column_data[12]);
+
       Portal p = new Portal(conn,column_data[13]);
       String job_description = column_data[14];
       String benefits = column_data[15];
       String skills = column_data[16];
       String responsibilities = column_data[17];
+      Role role = new Role(conn,title.getId(),column_data[12],skills,
+          responsibilities,job_description);
       String company_name = column_data[18];
       String company_profile = column_data[19];
       Company company = new Company(conn,company_name,company_size);
-      Job job = new Job(conn,title.getId(),role.getId(),skills,responsibilities,
-          job_description);
+//      Job job = new Job(conn,title.getId(),role.getId(),skills,responsibilities,
+//          job_description);
+      new Post(conn,post_date, post_pref.getId(),xp.getId(),quali.getId(),
+          salary.getId(),loc.getId(),co.getId(),wt.getId(),role.getId(),
+          p.getId(),company.getId());
+
       if(!company_profile.isEmpty()) {
         try {
           JSONParser parser = new JSONParser();
@@ -245,9 +251,7 @@ public class Main {
           // just don't parse that data then.
         }
       }
-      new Post(conn,post_date, post_pref.getId(),xp.getId(),quali.getId(),
-          salary.getId(),loc.getId(),co.getId(),wt.getId(),job.getId(),
-          p.getId(),company.getId());
+
     }
 
     //new Experience(column_data[0]);
@@ -269,7 +273,6 @@ public class Main {
         e.printStackTrace();
       }
 
-
         String[] options = {"Browse CV", "Find a Job"};
         while(true) {
             int choice = Ui.Menu(options);
@@ -280,17 +283,19 @@ public class Main {
                 Post jobPost = process_findJobPostingById(jobs_db.conn);
                 Ui.println("Job "+jobPost.getId()+" found");
                 Ui.println("Posted on "+jobPost.getPosting_date());
-                Job j = new Job(jobs_db.conn,jobPost.getJob_id());
-                Title jobTitle = new Title(jobs_db.conn,j.getTitleId());
+                //Job j = new Job(jobs_db.conn,jobPost.getJob_id());
+                Role r = new Role(jobs_db.conn,jobPost.getRole_id());
+                Title jobTitle = new Title(jobs_db.conn,r.getTitleId());
                 Preference p = new Preference(jobs_db.conn,jobPost.getPreference_id());
                 WorkType wt =
                     new WorkType(jobs_db.conn,jobPost.getWork_type_id());
                 Ui.println(jobTitle.getData());
                 Ui.println("Position: "+wt.getData());
+
                 Ui.println("Preference: "+p.getData());
-                Ui.println(j.getDescription());
-                Ui.println(j.getSkills());
-                Ui.println(j.getResponsibilities());
+                Ui.println(r.getDescription());
+                Ui.println(r.getSkills());
+                Ui.println(r.getResponsibilities());
               break;
               default:
                 throw new IllegalStateException("Unexpected value: " + choice);
