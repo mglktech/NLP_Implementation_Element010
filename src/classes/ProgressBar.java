@@ -1,6 +1,11 @@
 package classes;
 
+import java.time.Instant;
+
 public class ProgressBar {
+  private static Instant lastSecond =  Instant.ofEpochSecond(0);
+  private static int lastNominator = 0;
+  private static int ips = 0;
   // ▏1
   // ▎2
   // ▍3
@@ -13,6 +18,7 @@ public class ProgressBar {
   // ████████████████████ width = 20
   private static Character column(double split) {
     int eighth = (int) Math.floor(split * 8); // split will be between 0 and 1
+
     return switch (eighth) {
       case 0 -> ' ';
       case 1 -> '▏';
@@ -26,6 +32,25 @@ public class ProgressBar {
       default -> null;
     };
   }
+  public static int ips(int nominator) {
+
+    Instant i =  Instant.now();
+    if(i.isAfter(lastSecond.plusSeconds(1))) {
+      lastSecond = i;
+      ips = nominator - lastNominator;
+      lastNominator = nominator;
+    }
+    // items per second
+    return ips;
+  }
+  public static String make(int nominator,int denominator) {
+    double percent = (double) nominator / denominator;
+    int ips = ips(nominator);
+    int width = 20;
+    StringBuilder sb = new StringBuilder(make(percent,width));
+    sb.append(" ("+ips+" ips)");
+    return sb.toString();
+  }
 
   /**
    * Make a percentage bar with the given variables
@@ -34,6 +59,7 @@ public class ProgressBar {
    * @param width      - recommended width 20
    * @return a String containing the Progress Bar
    */
+
 
   public static String make(double percentage, int width) {
     // 20 cols reps 100%

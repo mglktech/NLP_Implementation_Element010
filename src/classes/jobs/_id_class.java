@@ -3,65 +3,85 @@ package classes.jobs;
 import classes.PostgreSQL_JDBC;
 import classes.Ui;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import java.sql.*;
+import java.util.Arrays;
 
-public abstract class _id_class implements SqlInitializable{
-  private int id;
+public abstract class _id_class implements SqlInitializable {
+  private int id = 0;
+  private final Connection conn;
   private final String tableName;
   private final String[] columns;
   private final String[] column_data;
+
   //private String[] data;
   public String getTableName() {
     return this.tableName;
   }
+
   public String[] getColumns() {
     return columns;
   }
+
   public _id_class(Connection conn, String tableName, String[] columns,
                    String[] column_data) {
+    this.conn = conn;
     this.tableName = tableName;
     this.columns = columns;
     this.column_data = column_data;
+    this.id = setIdFromDbUsingSelect();
     // assume we will insert this _id_class if we are not instantiating it
     // with an id.
+
+
+  }
+
+  private int setIdFromDbUsingInsert() {
     try {
       String preparedStatement =
           SqlStatements.QueryBuilder(conn, SqlEnums.INSERT,
-              this.tableName,this.columns,column_data);
-      Statement s =  conn.createStatement();
+              this.tableName, this.columns, column_data);
+      Statement s = conn.createStatement();
       s.execute(preparedStatement);
       ResultSet rs = s.getResultSet();
-      rs.next();
-      this.id = rs.getInt(1);
-      //Ui.println("record added to "+this.tableName+" under id: "+this.id);
-    }
-    catch(Exception e) {
-      //e.printStackTrace();
-      //Ui.println("Warning: " + e.getMessage());
-      // if there is an error here, it may be because the object already exists.
-      try {
-        // try and select it instead
-        String query = SqlStatements.QueryBuilder(conn,
-            SqlEnums.SELECT,tableName,columns,column_data);
-        Statement s =  conn.createStatement();
-        ResultSet rs = s.executeQuery(query);
-        while(rs.next()) {
-          this.setId(rs.getInt(1));
+      if (rs.next()) {
+        int _id = rs.getInt(1);
+        if (_id != 0) {
+          return _id;
         }
+      }
+      //Ui.println("record added to "+this.tableName+" under id: "+this.id);
+    } catch (Exception e) {
+      // Fatal error, id was not returned by sqlStatement
+      throw new RuntimeException(e);
+    }
+    return 0;
+  }
 
+  private int setIdFromDbUsingSelect() {
+    String query = "";
+    try {
+      // try and select it instead
+      query = SqlStatements.QueryBuilder(conn,
+          SqlEnums.SELECT, tableName, columns, column_data);
+      Statement s = conn.createStatement();
+      ResultSet rs = s.executeQuery(query);
+      while(rs.next()) {
+        int _id = rs.getInt(1);
+        if (_id != 0) {
+          return _id;
+        }
       }
-      catch(Exception e2) {
-        Ui.println("Fatal error: " + e2.getMessage());
-        Ui.println("Object not selected after insertion failed");
-        e2.printStackTrace();
-      }
+        throw new SQLException();
+
+    } catch (SQLException e) {
+      //Ui.println(query);
+      return setIdFromDbUsingInsert();
     }
   }
+
   public _id_class(Connection conn, int id, String tableName,String[] columns) {
     // instantiated with an id, this must be an existing database object.
+    this.conn = conn;
     this.tableName = tableName;
     this.columns = columns;
     this.id = id;
@@ -79,19 +99,15 @@ public abstract class _id_class implements SqlInitializable{
         }
       }
     }catch(Exception e) {
-
+        e.printStackTrace(
+        );
+        System.exit(-1);
     }
   }
 
-  protected void setId(int id) {
-    this.id = id;
-  }
   public int getId(){
-    if(id == 0) {
-      // this object is not a database-retrieved object
-      // ensure it is inserted, returning id.
-    }
-    return id;
+    assert this.id != 0;
+    return this.id;
   }
 
   public String[] getColumn_data() {

@@ -42,5 +42,6 @@ public class Role extends _id_class {
   public String getDescription() {
     return description;
   }
+  public String getName() {return this.name;}
 
 }

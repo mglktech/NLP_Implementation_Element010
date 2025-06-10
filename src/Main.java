@@ -194,26 +194,27 @@ public class Main {
     }
     Ui.reprint(true);
     for(int i=1; i<total_jobs; i++) {
-      String pgbar = ProgressBar.make((double) i /total_jobs,20);
+      String pgbar = ProgressBar.make(i,total_jobs);
       Ui.print("Job "+(i+1)+" of "+total_jobs+" > "+pgbar);
       String[] column_data = JobDescription.find(db.conn,i);
       assert column_data != null;
       Connection conn = jobs_db.conn;
       int[] minmax = Experience.toMinMax(column_data[0]);
-      Experience xp = new Experience(conn,minmax[0],minmax[1]);
+      //Experience xp = new Experience(conn,minmax[0],minmax[1]);
       Qualification quali = new Qualification(conn,column_data[1]);
       int[] salaryMinMax = Salary.toMinMax(column_data[2]);
-      Salary salary = new Salary(conn,'$',salaryMinMax[0],salaryMinMax[1]);
+      //Salary salary = new Salary(conn,'$',salaryMinMax[0],salaryMinMax[1]);
       Country c = new Country(conn,column_data[4]);
-      Coordinate co = new Coordinate(conn,Double.parseDouble(column_data[5]),Double.parseDouble(column_data[6]));
-      City cit = new City(conn,column_data[3]);
-      Location loc = new Location(conn,cit.getId(),c.getId(),co.getId());
+      //Coordinate co = new Coordinate(conn,Double.parseDouble(column_data[5])
+         // ,Double.parseDouble(column_data[6]));
+      City city = new City(conn,c.getId(),column_data[3]);
+      //City cit = new City(conn,column_data[3]);
+      //Location loc = new Location(conn,city.getId(),c.getId(),co.getId());
       WorkType wt = new WorkType(conn,column_data[7]);
-      int company_size = Integer.parseInt(column_data[8]);
+      //int company_size = Integer.parseInt(column_data[8]);
       Date post_date = Date.valueOf(column_data[9]);
       Preference post_pref = new Preference(conn,column_data[10]);
       Title title = new Title(conn,column_data[11]);
-
       Portal p = new Portal(conn,column_data[13]);
       String job_description = column_data[14];
       String benefits = column_data[15];
@@ -223,12 +224,24 @@ public class Main {
           responsibilities,job_description);
       String company_name = column_data[18];
       String company_profile = column_data[19];
-      Company company = new Company(conn,company_name,company_size);
+      Company company = new Company(conn,company_name);
 //      Job job = new Job(conn,title.getId(),role.getId(),skills,responsibilities,
 //          job_description);
-      new Post(conn,post_date, post_pref.getId(),xp.getId(),quali.getId(),
-          salary.getId(),loc.getId(),co.getId(),wt.getId(),role.getId(),
+      assert post_date != null;
+
+      Post post = new Post(conn,
+          post_date,
+          post_pref.getId(),
+          minmax[0],
+          minmax[1],
+          quali.getId(),
+          salaryMinMax[0],
+          salaryMinMax[1],
+          city.getId(),
+          wt.getId(),
+          role.getId(),
           p.getId(),company.getId());
+      //Ui.println(Arrays.toString(post.getColumn_data()));
 
       if(!company_profile.isEmpty()) {
         try {
@@ -239,7 +252,7 @@ public class Main {
           Sector sect = new Sector(conn,result.get("Sector").toString());
           String ticker = result.get("Ticker").toString();
           String CEO = result.get("CEO").toString();
-          City company_city = new City(conn,result.get("City").toString());
+          //City company_city = new City(conn,result.get("City").toString());
           Profile CompanyProfile = new Profile(conn,company.getId(),sect.getId(),
               ind.getId()
               ,c.getId(),result.get("State").toString(),
