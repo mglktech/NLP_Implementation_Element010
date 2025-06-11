@@ -2,10 +2,10 @@ package classes.jobs;
 
 import java.sql.Connection;
 
-public class Profile extends _id_class{
+public class Profile extends _id_class {
   public static final String tableName = "profiles";
-  public static final String[] columns = {"company_id","sector_id",
-      "industry_id","country_id","state","zip","website","ticker","ceo"};
+  public static final String[] columns = {"company_id", "sector_id",
+      "industry_id", "country_id", "state", "zip", "website", "ticker", "ceo"};
   private final int company_id;
   private final int sector_id;
   private final int industry_id;
@@ -19,9 +19,9 @@ public class Profile extends _id_class{
   public Profile(Connection conn, int company_id, int sector_id, int industry_id
       , int country_id
       , String state, String zip, String website, String ticker, String ceo) {
-    super(conn,tableName,columns,new String[]{Integer.toString(company_id),
-        Integer.toString(sector_id),Integer.toString(industry_id),
-        Integer.toString(country_id),state,zip,website,ticker,ceo});
+    super(conn, tableName, columns, new String[]{Integer.toString(company_id),
+        Integer.toString(sector_id), Integer.toString(industry_id),
+        Integer.toString(country_id), state, zip, website, ticker, ceo}, SqlEnums.INSERT);
     this.company_id = company_id;
     this.sector_id = sector_id;
     this.industry_id = industry_id;
@@ -32,8 +32,9 @@ public class Profile extends _id_class{
     this.ticker = ticker;
     this.ceo = ceo;
   }
-  public Profile(Connection conn,int id) {
-    super(conn,id,tableName,columns);
+
+  public Profile(Connection conn, int id) {
+    super(conn, id, tableName, columns);
     String[] columnData = this.getColumn_data();
     this.company_id = Integer.parseInt(columnData[0]);
     this.sector_id = Integer.parseInt(columnData[1]);

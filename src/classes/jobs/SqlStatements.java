@@ -19,7 +19,7 @@ public interface SqlStatements {
 
   static int cacheAndQuery(Connection conn, String statement) {
     int _theId = 0;
-    if (statement.isEmpty()) return _theId;
+    if (statement.isEmpty()) throw new RuntimeException("No Statement given");
     if (query_cache.containsKey(statement)) {
       return query_cache.get(statement);
     }
@@ -67,6 +67,7 @@ public interface SqlStatements {
           }
           query.append(columns[i] + " = ? AND ");
         }
+        query.append(" LIMIT 1");
         break;
 
       case INSERT:

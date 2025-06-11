@@ -160,12 +160,13 @@ CREATE INDEX IF NOT EXISTS industries_data_idx
 
 
 
--- DROP INDEX IF EXISTS public.roles_name_skills_responsibilities_description_idx;
+-- Index: roles_name_idx
 
-CREATE INDEX IF NOT EXISTS roles_name_skills_responsibilities_description_idx
+-- DROP INDEX IF EXISTS public.roles_name_idx;
+
+CREATE INDEX IF NOT EXISTS roles_name_idx
     ON public.roles USING btree
         (name COLLATE pg_catalog."C" text_pattern_ops ASC NULLS LAST)
-    INCLUDE(name, skills, responsibilities, description)
     WITH (deduplicate_items=True)
     TABLESPACE pg_default;
 
