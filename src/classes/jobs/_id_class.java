@@ -40,7 +40,7 @@ public abstract class _id_class implements SqlInitializable {
 
   public _id_class(Connection conn, String tableName, String[] columns,
                    String[] column_data) {
-    initialize(conn, tableName, columns, column_data, SqlEnums.INSERT);
+    initialize(conn, tableName, columns, column_data, SqlEnums.SELECT);
 
     //this.id = setIdFromDbUsingSelect();
     // depending on how this class is initialized, we may want to set ID

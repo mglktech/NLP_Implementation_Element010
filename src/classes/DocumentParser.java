@@ -41,6 +41,7 @@ enum Detector {
   }
 }
 
+
 public class DocumentParser {
   private static final SentenceDetectorME sentenceDetector =
       (SentenceDetectorME) instanceOf(Detector.SENTENCE);
@@ -239,7 +240,7 @@ public class DocumentParser {
         if (entry.isDirectory()) {
           continue;
         }
-        Document d = new Document(archive, entry.toString());
+        Document d = new Document(conn,archive.getId(), entry.toString());
         InputStream stream = zip.getInputStream(entry);
         BodyContentHandler handler =
             DocumentParser.getBodyContentHandler(stream);
@@ -259,6 +260,22 @@ public class DocumentParser {
     assert sentenceDetector != null;
     return sentenceDetector.sentDetect(docData);
   }
+  public static SentenceRecord[] parse_input(String docData) {
+    // fully parse the inputted string into a set of sentence records
+
+    assert tokenizer != null;
+    assert posTagger != null;
+    assert lemmatizer != null;
+    String[] sentences = parse_sentences(docData);
+    SentenceRecord[] records = new SentenceRecord[sentences.length];
+    for (int i = 0; i < sentences.length; i++) {
+      String[] tokens = tokenizer.tokenize(sentences[i]);
+      String[] posTags = posTagger.tag(tokens);
+      String[] lemmas = lemmatizer.lemmatize(tokens,posTags);
+      records[i] = new SentenceRecord(tokens, posTags, lemmas);
+    }
+    return records;
+    }
 
   public static ParsedDocument prepareSentences(Connection conn,
                                                 Pair<Document,
@@ -289,7 +306,7 @@ public class DocumentParser {
         // mint potentially new tokens
         Token t = new Token(s_data_tokens[j]);
         PartOfSpeech pos = new PartOfSpeech(s_data_posTags[j]);
-        Lemma l = new Lemma(s_data_lemmas[j]);
+        Lemma l = new Lemma(conn,s_data_lemmas[j]);
         Word w = new Word(t, pos, l, null);
 //        IndexValue idv = new IndexValue(s,w,j);
         // todo: insertMany index values, they will never be matching

@@ -1,7 +1,5 @@
 import classes.*;
 import classes.jobs.*;
-import com.google.common.base.Ticker;
-import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
@@ -16,6 +14,7 @@ import java.util.List;
 public class Main {
   public static PostgreSQL_JDBC db;
   public static PostgreSQL_JDBC jobs_db;
+  public static Tf_idf tfIdf;
 
   public static PostgreSQL_JDBC create_database_connection(String db_name) {
     String url = String.format("jdbc:postgresql://%s:%s/%s", "localhost", "5432", db_name);
@@ -105,7 +104,28 @@ public class Main {
     return null;
 
   }
-
+  public static int[] getUserLemmas(Connection conn) {
+    Ui.println("Enter some text:");
+    String userInput = Ui.input();
+    Ui.println("Text inputted successfully. please wait...");
+    // lemmatize the user input directly
+    SentenceRecord[] sentences = DocumentParser.parse_input(userInput);
+    Hashtable<String,Integer> lemmas = new Hashtable<>();
+    for (SentenceRecord record : sentences) {
+      for(String lemma : record.lemmas()) {
+        lemmas.put(lemma, 0); // fill the first half of the table with the
+        // lemma strings
+      }
+    }
+    int[] userLemmas = new int[lemmas.size()];
+    int count = 0;
+    for(String lemma : lemmas.keySet()) {
+      userLemmas[count] = new Lemma(conn,lemma).getId();
+      count++;
+    }
+    return userLemmas;
+    // now find the ID of each lemma
+  }
   public static int getUserDefinedId() {
     int id = 0;
     while (id == 0) {
@@ -260,12 +280,13 @@ public class Main {
     try {
       db.connect();
       jobs_db.connect();
-      new Tf_idf(db.conn);
+      Tf_idf.initialize(db.conn);
     } catch (Exception e) {
       e.printStackTrace();
+      System.exit(-1);
     }
 
-    String[] options = {"Browse CV", "Find a Job"};
+    String[] options = {"Browse CV", "Find a Job","Match"};
     while (true) {
       int choice = Ui.Menu(options);
       switch (choice) {
@@ -277,12 +298,26 @@ public class Main {
           r_Post p = jobPost.initialize(jobs_db.conn);
           p.print();
           break;
+        case 3:
+          int[] userLemmaIds = getUserLemmas(db.conn);
+          Hashtable<Integer, Double> document_scores =
+              Tf_idf.score(userLemmaIds);
+          List<Map.Entry<Integer, Double>> sorted = Tf_idf.sortedByValue(document_scores);
+          List<Map.Entry<Integer, Double>> topTen = Tf_idf.topN(sorted,10);
+          int i = 0;
+          for(Map.Entry<Integer,Double> entry : topTen) {
+            Document d = new Document(db.conn,entry.getKey());
+            Ui.println(String.format("#%d: %s > %f",i,d.getPath(),
+                    entry.getValue()),
+                false);
+            i+=1;
+          }
+
+          break;
         default:
           throw new IllegalStateException("Unexpected value: " + choice);
       }
     }
-
-
   }
 
 }
