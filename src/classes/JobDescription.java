@@ -2,6 +2,7 @@ package classes;
 
 import classes.jobs.SqlEnums;
 import classes.jobs.SqlStatements;
+import classes.jobs._id_class;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 
@@ -17,7 +18,7 @@ import java.util.List;
 // https://www.kaggle.com/datasets/ravindrasinghrana/job-description-dataset?resource=download
 // The following class is a copy of the descriptions for each column in the dataset, copied directly from the Data Card.
 // This is the work of Ravender Singh Rana used under the License CC0: Public Domain
-public class JobDescription extends BasicIdClass {
+public class JobDescription extends _id_class {
   public static final String tableName = "job_descriptions";
   public static final String[] columns = {"job_id", "experience",
       "qualifications", "salary_range", "location", "country", "latitude",
@@ -126,7 +127,7 @@ public class JobDescription extends BasicIdClass {
   public static void extract_csv(Connection conn,String path) {
     Ui.reprint(true);
     try {
-      BasicIdClass.setConnection(conn);
+      //BasicIdClass.setConnection(conn);
       Reader r = new FileReader(path);
       Iterable<CSVRecord> records = CSVFormat.EXCEL.parse(r);
       List<String[]> valuesToInsert = new ArrayList<>();
@@ -161,8 +162,8 @@ public class JobDescription extends BasicIdClass {
    *
    * @param data The raw string set provided by the CSV parser
    */
-  public JobDescription(String[] data) {
-    super(tableName,columns,data);
+  public JobDescription(Connection conn,String[] data) {
+    super(conn,tableName,columns,data);
     this.job_id = data[0];
     this.experience = data[1];
     this.qualifications = data[2];

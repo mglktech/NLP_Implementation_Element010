@@ -1,11 +1,26 @@
 package classes;
+import classes.jobs._data_class;
 
-import classes.jobs.SqlStatements;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
-public class NamedEntityTag extends BasicDataClass implements SqlStatements {
+public class NamedEntityTag extends _data_class {
   public static final String tableName = "nertags";
 
-  NamedEntityTag(String data) {
-    super(NamedEntityTag.tableName, NamedEntityTag.columns, data);
+  public NamedEntityTag(Connection conn, String data) {
+    super(conn,tableName,data);
   }
+  public NamedEntityTag(Connection conn, int id) {
+    super(conn,id,tableName);
+  }
+  public static PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+        CREATE TABLE IF NOT EXISTS nertags (
+        id SERIAL,
+        data varchar(255) UNIQUE,
+        PRIMARY KEY (id));
+""");
+  }
+
 }

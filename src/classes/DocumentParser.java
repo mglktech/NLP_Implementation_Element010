@@ -300,14 +300,14 @@ public class DocumentParser {
       String[] s_data_lemmas = lemmatizer.lemmatize(s_data_tokens, s_data_posTags);
       assert s_data_tokens.length == s_data_posTags.length;
       assert s_data_tokens.length == s_data_lemmas.length;
-      Sentence s = new Sentence(document_data.getKey(), i);
+      Sentence s = new Sentence(conn,document_data.getKey().getId(), i);
       List<_idvPrep> indexValue_data = new ArrayList<>();
       for (int j = 0; j < s_data_tokens.length; j++) {
         // mint potentially new tokens
-        Token t = new Token(s_data_tokens[j]);
-        PartOfSpeech pos = new PartOfSpeech(s_data_posTags[j]);
+        Token t = new Token(conn,s_data_tokens[j]);
+        PartOfSpeech pos = new PartOfSpeech(conn,s_data_posTags[j]);
         Lemma l = new Lemma(conn,s_data_lemmas[j]);
-        Word w = new Word(t, pos, l, null);
+        Word w = new Word(conn,t.getId(), pos.getId(), l.getId(), 0);
 //        IndexValue idv = new IndexValue(s,w,j);
         // todo: insertMany index values, they will never be matching
         _idvPrep this_idv = new _idvPrep(s, w, j);
@@ -335,7 +335,7 @@ public class DocumentParser {
     String[] sentences = parse_sentences(document_data.getValue());
     // upsert all sentences with a chronological order
     for (int i = 0; i < sentences.length; i++) {
-      Sentence s = new Sentence(document_data.getKey(), i);
+      Sentence s = new Sentence(conn,document_data.getKey().getId(), i);
       String s_data = sentences[i];
       // parse s_data down into tokens, lemmas etc
       String[] s_data_tokens = tokenizer.tokenize(s_data);

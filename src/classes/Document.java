@@ -39,13 +39,17 @@ public class Document extends _id_class {
     String[] columnData = this.getColumn_data();
     this.path = columnData[1];
     this.archive_id = Integer.parseInt(columnData[2]);
-
   }
-
-  private void upsert(Connection conn) {
-
+  public static PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+    CREATE TABLE IF NOT EXISTS documents (
+            id SERIAL,
+            filepath varchar(255) NOT NULL,
+            archive_id int NOT NULL,
+            PRIMARY KEY (id),
+            FOREIGN KEY (archive_id) REFERENCES archives(id));
+""");
   }
-
   public String getPath() {
     return path;
   }

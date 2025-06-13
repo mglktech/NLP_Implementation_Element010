@@ -114,32 +114,11 @@ public interface SqlStatements {
     }
   }
 
-  static int QueryForId(Connection conn, SqlEnums command,
-                        String tableName, String[] columns, String[] data) {
-    // first, search the set for the object
-    // if that fails, try a qeury
-    try {
-      String sql = QueryBuilder(conn, command, tableName, columns, data);
-      Statement s = conn.createStatement();
-      s.executeQuery(sql);
-      if (command == SqlEnums.SELECT) {
-        ResultSet rs = s.getResultSet();
-        if (rs.next()) {
-          return rs.getInt(1);
-        }
-        rs.close();
-        s.close();
-      }
-
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
-    return -1;
-  }
-
   String getTableName();
 
   String[] getData();
 
   String[] getColumns();
+
+  PreparedStatement createTable();
 }

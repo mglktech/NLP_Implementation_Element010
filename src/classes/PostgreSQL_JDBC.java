@@ -121,18 +121,18 @@ public class PostgreSQL_JDBC {
         PRIMARY KEY (id));
         """;
     String create_Words = """
-        CREATE TABLE IF NOT EXISTS words (
-        id SERIAL,
-        token_id int NOT NULL,
-        postag_id int NOT NULL,
-        lemma_id int NOT NULL,
-        nertag_id int,
-        PRIMARY KEY (id),
-        FOREIGN KEY (token_id) REFERENCES tokens(id),
-        FOREIGN KEY (postag_id) REFERENCES postags(id),
-        FOREIGN KEY (lemma_id) REFERENCES lemmas(id),
-        FOREIGN KEY (nertag_id) REFERENCES nertags(id)
-        );""";
+      CREATE TABLE IF NOT EXISTS words (
+      id SERIAL,
+      token_id int NOT NULL,
+      postag_id int NOT NULL,
+      lemma_id int NOT NULL,
+      nertag_id int,
+      PRIMARY KEY (id),
+      FOREIGN KEY (token_id) REFERENCES tokens(id),
+      FOREIGN KEY (postag_id) REFERENCES postags(id),
+      FOREIGN KEY (lemma_id) REFERENCES lemmas(id),
+      FOREIGN KEY (nertag_id) REFERENCES nertags(id)
+      );""";
     String create_Index = """
         CREATE TABLE IF NOT EXISTS index (
         id SERIAL,
