@@ -14,7 +14,7 @@ public class NamedEntityTag extends _data_class {
   public NamedEntityTag(Connection conn, int id) {
     super(conn,id,tableName);
   }
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
         CREATE TABLE IF NOT EXISTS nertags (
         id SERIAL,

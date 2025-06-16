@@ -3,6 +3,8 @@ package classes;
 import classes.jobs._id_class;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class IndexValue extends _id_class {
   public static final String tableName = "index";
@@ -40,4 +42,17 @@ public class IndexValue extends _id_class {
     return order;
   }
 
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+    CREATE TABLE IF NOT EXISTS index (
+        id SERIAL,
+        sentence_id int NOT NULL,
+        word_id int NOT NULL,
+        sentence_order int NOT NULL,
+        PRIMARY KEY (id),
+        FOREIGN KEY (sentence_id) REFERENCES sentences(id),
+        FOREIGN KEY (word_id) REFERENCES words(id));
+""");
+  }
 }

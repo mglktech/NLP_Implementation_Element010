@@ -19,7 +19,7 @@ public class Archive extends _id_class {
     this.friendlyName = friendlyName;
   }
 
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
         CREATE TABLE IF NOT EXISTS archives (
         id SERIAL,

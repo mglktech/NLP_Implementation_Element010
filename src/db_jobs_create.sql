@@ -1,8 +1,4 @@
--- Job 141557 of 1620049 > |█▋                  |8.74%
--- Process finished with exit code 130 (I ended it)
--- Need to quash Coordinates, Locations, Experiences
--- Profiles, Salaries. All of these classes clearly fail to find duplicates properly.
--- todo: give City model a Country ID, name, latitude and longitude.
+-- this script should no longer be necessary.
 create table if not exists work_types (
    id serial primary key,
    data varchar(255) unique not null
@@ -130,7 +126,7 @@ create table if not exists post_benefits(
 
 -- DROP INDEX IF EXISTS public.company_data;
 
-CREATE INDEX IF NOT EXISTS company_data
+CREATE INDEX IF NOT EXISTS companies_data_idx
     ON public.companies USING btree
         (name COLLATE pg_catalog."C" text_pattern_ops ASC NULLS LAST)
     WITH (deduplicate_items=True)

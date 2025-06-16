@@ -2,28 +2,11 @@ package classes.jobs;
 
 import java.sql.Connection;
 
-public class Experience extends _id_class {
-  public static final String tableName = "experiences";
-  public static final String[] columns = {"minimum", "maximum"};
-  private final int minimum;
-  private final int maximum;
+public class Experience {
 
-  public Experience(Connection conn, int minimum, int maximum) {
-    super(conn, tableName, columns, new String[]{Integer.toString(minimum),
-        Integer.toString(maximum)});
-    this.minimum = minimum;
-    this.maximum = maximum;
-  }// Write an experience initializor that can use "10-15 years" as an input
-
-  public Experience(Connection conn, int id) {
-    super(conn, id, tableName, columns);
-    String[] columnData = this.getColumn_data();
-    this.minimum = Integer.parseInt(columnData[0]);
-    this.maximum = Integer.parseInt(columnData[1]);
-  }
 
   public static int[] toMinMax(String text) {
-    /* Examplease of experience_data
+    /* Examples of experience_data
     0 to 9 Years
     3 to 9 Years
     1 to 12 Years
@@ -44,13 +27,5 @@ public class Experience extends _id_class {
     // assuming all records have experience prefs listed in Years
     return new int[]{Integer.parseInt(first_snip),
         Integer.parseInt(second_snip)};
-  }
-
-  public int getMinimum() {
-    return minimum;
-  }
-
-  public int getMaximum() {
-    return maximum;
   }
 }

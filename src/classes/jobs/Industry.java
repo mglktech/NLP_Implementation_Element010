@@ -1,6 +1,8 @@
 package classes.jobs;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class Industry extends _data_class {
   private static final String tableName = "industries";
@@ -11,5 +13,15 @@ public class Industry extends _data_class {
 
   public Industry(Connection conn, int id) {
     super(conn, id, tableName);
+  }
+
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+    create table if not exists industries (
+        id serial primary key,
+        data varchar(255) unique not null
+    );
+""");
   }
 }

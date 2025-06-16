@@ -1,6 +1,8 @@
 package classes.jobs;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class Portal extends _data_class {
   private static final String tableName = "portals";
@@ -14,5 +16,15 @@ public class Portal extends _data_class {
   }
   public String toString() {
     return this.getData();
+  }
+
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+    create table if not exists portals (
+        id serial primary key,
+        data varchar(255) unique not null
+    );
+""");
   }
 }

@@ -2,6 +2,8 @@ package classes.jobs;
 
 import java.sql.Connection;
 import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class Post extends _id_class {
   public static final String tableName = "posts";
@@ -130,4 +132,31 @@ public class Post extends _id_class {
   }
 
 
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+        create table if not exists posts (
+            id serial primary key,
+            posting_date date,
+            preference_id int not null,
+            experience_min_years int,
+            experience_max_years int,
+            qualification_id int not null,
+            salary_minimum int,
+            salary_maximum int,
+            city_id int not null,
+            work_type_id int not null,
+            role_id int not null,
+            portal_id int not null,
+            company_id int not null,
+            foreign key (preference_id) references post_preferences(id),
+            foreign key (qualification_id) references qualifications(id),
+            foreign key (city_id) references cities(id),
+            foreign key (work_type_id) references work_types(id),
+            foreign key (role_id) references roles(id),
+            foreign key (portal_id) references portals(id),
+            foreign key (company_id) references companies(id)
+        );
+""");
+  }
 }

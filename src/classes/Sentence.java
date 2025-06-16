@@ -20,7 +20,7 @@ public class Sentence extends _id_class {
     this.order = order;
   }
 
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
     CREATE TABLE IF NOT EXISTS sentences (
         id SERIAL,

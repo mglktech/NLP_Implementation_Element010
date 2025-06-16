@@ -266,12 +266,62 @@ public class Main {
 
     //new Experience(column_data[0]);
   }
+  public static int getUserSelection(String[] selection) {
+    int chosenSelection = 0;
+    while(chosenSelection == 0) {
+      chosenSelection = Ui.Menu(selection);
+    }
+    return chosenSelection;
+  }
+  public static void menu_Options() {
+    Ui.println("Options Menu");
+    String[] options = {
+        "find Document by id",
+        "find Job Post by id",
+        "explain last search"
+    };
+    int userSelection =  Ui.Menu(options);
+    switch(userSelection) {
+      case 1:
+        findCVById();
+        break;
+      case 2:
+        Post jobPost = process_findJobPostingById(jobs_db.conn);
+        r_Post p = jobPost.initialize(jobs_db.conn);
+        p.print();
+        break;
+      case 3:
+        Hashtable<Integer,Hashtable<Integer,Double>> lastUserScore =
+            Tf_idf.getLastUserScore();
+        int pos_counter = 1;
 
+        for (int d_key : Tf_idf.topN_ids) {
+          Document d = new Document(db.conn,d_key);
+          StringBuilder sb = new StringBuilder(String.format("#%d: [%d] %s: ",
+              pos_counter,d_key,d.getPath()));
+          pos_counter+=1;
+          for(int lem_key : lastUserScore.get(d_key).keySet()) {
+            Lemma lemma = new Lemma(db.conn,lem_key);
+            sb.append(String.format(" [%s]: %f",lemma.getData(),
+                lastUserScore.get(d_key).get(lem_key)));
+
+          }
+          Ui.println(sb.toString());
+
+        }
+
+
+
+    }
+
+
+  }
   /**
    * The main function, runs the entire program
    *
    * @param args Unused arguments that can be passed while running the main function
    */
+
 
   public static void main(String[] args) throws SQLException {
     db = create_database_connection("NaturalLanguage");
@@ -286,19 +336,12 @@ public class Main {
       System.exit(-1);
     }
 
-    String[] options = {"Browse CV", "Find a Job","Match"};
+    String[] options = {"Search for Candidates", "Upload Documents",
+        "Options"};
     while (true) {
       int choice = Ui.Menu(options);
       switch (choice) {
         case 1:
-          findCVById();
-          break;
-        case 2:
-          Post jobPost = process_findJobPostingById(jobs_db.conn);
-          r_Post p = jobPost.initialize(jobs_db.conn);
-          p.print();
-          break;
-        case 3:
           int[] userLemmaIds = getUserLemmas(db.conn);
           Hashtable<Integer, Double> document_scores =
               Tf_idf.score(userLemmaIds);
@@ -307,12 +350,18 @@ public class Main {
           int i = 0;
           for(Map.Entry<Integer,Double> entry : topTen) {
             Document d = new Document(db.conn,entry.getKey());
-            Ui.println(String.format("#%d: %s > %f",i,d.getPath(),
+            Ui.println(String.format("#%d: [%d] %s > %f",i,d.getId(),
+                    d.getPath(),
                     entry.getValue()),
                 false);
             i+=1;
           }
-
+          break;
+        case 2:
+          //todo: Upload Documents
+          break;
+        case 3:
+          menu_Options();
           break;
         default:
           throw new IllegalStateException("Unexpected value: " + choice);

@@ -40,7 +40,7 @@ public class Document extends _id_class {
     this.path = columnData[1];
     this.archive_id = Integer.parseInt(columnData[2]);
   }
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
     CREATE TABLE IF NOT EXISTS documents (
             id SERIAL,

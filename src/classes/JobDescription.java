@@ -50,10 +50,8 @@ public class JobDescription extends _id_class {
   public String company_name; // The name of the hiring company.
   public String company_profile; // A brief overview of the company's background and mission.
   // we probably won't be using all of these in our final dataset, just wanted a good base class
-  public static void create_table(Connection conn) {
-    try {
-      PreparedStatement create_job_descriptions =
-          conn.prepareStatement("""
+  public PreparedStatement createTable(Connection conn) throws SQLException{
+      return conn.prepareStatement("""
       CREATE TABLE IF NOT EXISTS job_descriptions (
       id SERIAL PRIMARY KEY,
       job_id VARCHAR(255) NOT NULL,
@@ -79,11 +77,6 @@ public class JobDescription extends _id_class {
       responsibilities TEXT NOT NULL,
       company_name TEXT NOT NULL,
       company_profile TEXT NOT NULL)""");
-      create_job_descriptions.executeUpdate();
-      create_job_descriptions.close();
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
   }
   public static String[] find(Connection conn,int id) {
     try {
@@ -209,4 +202,5 @@ public class JobDescription extends _id_class {
     Ui.println("Responsibilities: " + responsibilities, false);
     Ui.println(" --- End Job Description --- ", false);
   }
+
 }

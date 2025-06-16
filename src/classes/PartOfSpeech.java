@@ -16,7 +16,7 @@ public class PartOfSpeech extends _data_class {
   public PartOfSpeech(Connection conn, int id) {
     super(conn,id,tableName);
   }
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
     CREATE TABLE IF NOT EXISTS POSTags (
         id SERIAL,

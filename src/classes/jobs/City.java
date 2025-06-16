@@ -1,6 +1,8 @@
 package classes.jobs;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class City extends _id_class {
   public static final String tableName = "cities";
@@ -23,6 +25,7 @@ public class City extends _id_class {
 
   }
 
+
   public int getCountry_id() {
     return country_id;
   }
@@ -36,4 +39,15 @@ public class City extends _id_class {
     return name;
   }
 
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+        create table if not exists cities (
+            id serial primary key,
+            country_id int not null,
+            name varchar(255) not null,
+            foreign key(country_id) references countries(id)
+        );
+""");
+  }
 }

@@ -1,6 +1,8 @@
 package classes.jobs;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class Role extends _id_class {
   public static final String[] columns = {"title_id", "name", "skills",
@@ -59,4 +61,18 @@ public String getTitleName() {
   }
 
 
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+        create table if not exists roles (
+            id serial primary key,
+            title_id int not null,
+            name text unique not null,
+            skills text not null,
+            responsibilities text not null,
+            description text not null,
+            foreign key(title_id) references titles(id)
+        );
+""");
+  }
 }

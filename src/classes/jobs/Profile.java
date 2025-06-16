@@ -1,6 +1,8 @@
 package classes.jobs;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class Profile extends _id_class {
   public static final String tableName = "profiles";
@@ -81,5 +83,23 @@ public class Profile extends _id_class {
 
   public String getCeo() {
     return ceo;
+  }
+
+  @Override
+  public PreparedStatement createTable(Connection conn) throws SQLException {
+    return conn.prepareStatement("""
+    create table if not exists profiles (
+        id serial primary key,
+        company_id int not null,
+        sector_id int not null,
+        industry_id int not null,
+        country_id int not null,
+        state varchar(200) not null,
+        zip varchar(50) not null,
+        website text not null,
+        ticker varchar(50) not null,
+        ceo varchar(255)
+    );
+""");
   }
 }

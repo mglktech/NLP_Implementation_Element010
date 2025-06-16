@@ -16,7 +16,9 @@ public class Token extends _data_class {
   public Token(Connection conn, int id) {
     super(conn,id,tableName);
   }
-  public static PreparedStatement createIndex(Connection conn) throws SQLException {
+
+  @Override
+  public PreparedStatement createIndex(Connection conn) throws SQLException {
     return conn.prepareStatement("""
     CREATE INDEX IF NOT EXISTS idx_token_data
             ON public.tokens USING hash
@@ -24,7 +26,7 @@ public class Token extends _data_class {
             TABLESPACE pg_default;
 """);
   }
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
     CREATE TABLE IF NOT EXISTS tokens (
         id SERIAL,

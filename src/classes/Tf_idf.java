@@ -8,11 +8,15 @@ import java.util.*;
 
 import static java.lang.Math.log10;
 
-class TableOfTables extends Hashtable<Integer,Hashtable<Integer,Double>> {};
+class TableOfTables extends Hashtable<Integer,Hashtable<Integer,Double>> {
+
+};
 
 public class Tf_idf {
   private static Connection conn;
   private static final TableOfTables documentTfIdfTable = new TableOfTables();
+  private static TableOfTables userTfIdfTable = new TableOfTables();
+  public static int[] topN_ids;
   public static List<Map.Entry<Integer, Double>> sortedByValue(Hashtable<Integer,
       Double> scores) {
     return scores.entrySet()
@@ -34,13 +38,19 @@ public class Tf_idf {
     if (max < 0) {offset = 0;}
     List<Map.Entry<Integer, Double>> FinalEntries = entries.subList(offset, size);
     Collections.reverse(FinalEntries);
+    topN_ids = new int[FinalEntries.size()];
+    int count = 0;
+    for(Map.Entry<Integer, Double> entry : FinalEntries) {
+      topN_ids[count] =  entry.getKey();
+      count+=1;
+    }
     //return entries.subList(offset, size).reversed();
     return FinalEntries;
   }
   public static void initialize(Connection IncomingConnection) {
     conn = IncomingConnection;
     try {
-      //create_views(conn);
+      sync_views(conn);
 
       //Hashtable<Integer, Double> lemma_idfs = getLemmaIdfs();
       //ResultSet rs_dltf = getrs_dltf();
@@ -65,23 +75,51 @@ public class Tf_idf {
       throw new RuntimeException("TF-IDF SQL Exception: " + e);
     }
   }
-
+  public static void sync_views(Connection conn) {
+    // three try/catches to create three views
+    try {
+      create_view_tfs(conn).execute();
+    }
+    catch(SQLException e) {
+      // the view already exists. skip this
+    }
+    try {
+      create_view_idfs(conn).execute();
+    }
+    catch(SQLException e) {
+      // the view already exists. skip this
+    }
+    try {
+      create_view_tf_idfs(conn).execute();
+    }
+    catch(SQLException e) {
+      // the view already exists. skip this
+    }
+  }
+  public static Hashtable<Integer,Hashtable<Integer,Double>> getLastUserScore() {
+    return userTfIdfTable;
+  }
 
   public static Hashtable<Integer,Double> score(int[] incoming_lemma_ids) {
     // given an array of lemmas, go through each document summing the tf-idf
     // scores from each matching lemma in that document.
     Hashtable<Integer,Double> doc_scores = new Hashtable<>();
+    userTfIdfTable = new TableOfTables();
     for(int i = 0; i < documentTfIdfTable.size(); i++) {
       Hashtable<Integer, Double> dt = documentTfIdfTable.get(i);
       if(dt == null) {
         continue;
       }
+      Hashtable<Integer,Double> documentLemmaScores = new Hashtable<>();
       double doc_score = 0;
       for (int incomingLemmaId : incoming_lemma_ids) {
         if (dt.containsKey(incomingLemmaId)) {
+          // copy this pair into a results table for this document
+          documentLemmaScores.put(incomingLemmaId, dt.get(incomingLemmaId));
           doc_score += dt.get(incomingLemmaId);
         }
       }
+      userTfIdfTable.put(i,documentLemmaScores);
       doc_scores.put(i, doc_score);
     }
     return doc_scores;
@@ -97,23 +135,8 @@ public class Tf_idf {
     }
     return docCount;
   }
-  public static Hashtable<Integer,Double> getTfIdf(ResultSet rs_dltf,
-                                                   Hashtable<Integer, Double> lemma_idfs,
-                                            int document_id) throws SQLException {
-    Hashtable<Integer,Double> tf_idfTable = new Hashtable<>();
-    rs_dltf.beforeFirst();
-    while(rs_dltf.next()) {
-      if(rs_dltf.getInt(1) == document_id) {
-        int lemma_id =  rs_dltf.getInt(2);
-        double tf =  rs_dltf.getDouble(3);
-        tf_idfTable.put(lemma_id, tf * lemma_idfs.get(lemma_id));
-      }
-    }
-    return tf_idfTable;
-  }
-
-  public static void create_views(Connection conn) throws SQLException{
-   conn.prepareStatement("""
+  public static PreparedStatement create_view_tfs(Connection conn) throws SQLException{
+    return conn.prepareStatement("""
         CREATE VIEW public.view_tfs
          AS
          SELECT sentences.document_id,
@@ -125,8 +148,10 @@ public class Tf_idf {
              JOIN lemmas ON words.lemma_id = lemmas.id
           GROUP BY sentences.document_id, words.lemma_id
           ORDER BY sentences.document_id;
-""").execute();
-   conn.prepareStatement("""
+""");
+  }
+  public static PreparedStatement create_view_idfs(Connection conn) throws SQLException{
+    return conn.prepareStatement("""
         CREATE VIEW public.view_idfs
          AS
          SELECT words.lemma_id,
@@ -137,46 +162,18 @@ public class Tf_idf {
              JOIN words ON index.word_id = words.id
              JOIN lemmas ON words.lemma_id = lemmas.id
           GROUP BY words.lemma_id;
-   """).execute();
-   conn.prepareStatement("""
-        CREATE OR REPLACE VIEW public.view_tf_idfs
+   """);
+  }
+  public static PreparedStatement create_view_tf_idfs(Connection conn) throws SQLException{
+    return conn.prepareStatement("""
+        CREATE VIEW public.view_tf_idfs
          AS
          SELECT view_tfs.document_id,
             view_tfs.lemma_id,
             view_tfs.frequency * view_idfs.idf AS tf_idf
            FROM view_tfs
              JOIN view_idfs ON view_tfs.lemma_id = view_idfs.lemma_id;
-    """).execute();
-
+    """);
   }
 
-  public static Hashtable<Integer, Double> getLemmaIdfs() throws SQLException {
-    Hashtable<Integer, Double> idfs = new Hashtable<>();
-    PreparedStatement stmt = conn.prepareStatement("""
-        SELECT lemma_id , log10((select count(*) from documents) / count(DISTINCT sentences.document_id)+1) as idf FROM index
-        join sentences on sentence_id = sentences.id
-        join words on word_id = words.id
-        join lemmas on lemma_id = lemmas.id
-        group by lemma_id
-""");
-    // get idfs for All lemmas
-    ResultSet rs = stmt.executeQuery();
-    while (rs.next()) {
-      idfs.put(rs.getInt(1), rs.getDouble(2));
-    }
-    return idfs;
   }
-
-  public static ResultSet getrs_dltf() throws SQLException {
-    PreparedStatement s = conn.prepareStatement("""
-        SELECT document_id, lemma_id, log10(count(lemma_id)) as frequency FROM index
-        join sentences on sentence_id = sentences.id
-        join words on word_id = words.id
-        join lemmas on lemma_id = lemmas.id
-        group by document_id, lemma_id
-        order by document_id
-""",ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
-    // this statement captures all lemma frequencies across all documents
-    return s.executeQuery();
-  }
-}

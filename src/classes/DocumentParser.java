@@ -74,66 +74,20 @@ public class DocumentParser {
   }
 
   // https://www.baeldung.com/java-array-check-all-equal#:~:text=In%20the%20isAllEqual()%20method,%3B%20otherwise%2C%20it%20returns%20true.
-  static <T> boolean isAllEqual(T[] array) {
-    if (array == null || array.length == 0) {
-      return false;
-    }
-    for (int i = 1; i < array.length; i++) {
-      if (!Objects.equals(array[0], array[i])) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  public static PreparedStatement insertMany(Connection conn,String tableName
-      , String[] columns, List<String[]> values) {
-
-    StringBuilder query = new StringBuilder("INSERT INTO " + tableName + " (");
-    for (int i = 0; i < columns.length; i++) {
-      if (i == columns.length - 1) {
-        query.append(columns[i]);
-        break;
-      }
-      query.append(columns[i] + ", ");
-    }
-    query.append(") VALUES (");
-
-    for (int i = 0; i < values.size(); i++) {
-      query.append("(");
-      for (int j = 0; j < values.get(i).length; j++) {
-        if (j == columns.length - 1) {
-          query.append("?");
-          break;
-        }
-        query.append("?, ");
-      }
-      if (i == values.size() - 1) {
-        query.append(")");
-        continue;
-      }
-      query.append("), ");
-    }
-
-    try {
-      PreparedStatement ps = conn.prepareStatement(query.toString());
-      int count = 0;
-      for (int i = 0; i < values.size() * columns.length; i += columns.length) {
-        String[] _values = values.get(count);
-        count++;
-        for(int j = 0; j < _values.length; j++) {
-          ps.setString(i + j + 1, _values[j]);
-        }
-      }
-
-      return ps;
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
+//  static <T> boolean isAllEqual(T[] array) {
+//    if (array == null || array.length == 0) {
+//      return false;
+//    }
+//    for (int i = 1; i < array.length; i++) {
+//      if (!Objects.equals(array[0], array[i])) {
+//        return false;
+//      }
+//    }
+//    return true;
+//  }
   public static PreparedStatement insertManyIndex(Connection conn,
                                                   _idvPrep[] vals) throws SQLException {
+    // todo: use String.format() in appendages to query
     StringBuilder query = new StringBuilder();
     query.append("INSERT INTO " + IndexValue.tableName + "(");
     for (int i = 0; i < IndexValue.columns.length; i++) {
@@ -173,49 +127,6 @@ public class DocumentParser {
       stmt.setString(i + 1, valStr[0]);
       stmt.setString(i + 2, valStr[1]);
       stmt.setString(i + 3, valStr[2]);
-    }
-    return stmt;
-  }
-
-  public static PreparedStatement insertMany(Connection conn, String tableName
-      , String[] columns, String[][] data) throws SQLException {
-    // This insert statement prepares bulk insert statements for the database
-    StringBuilder query = new StringBuilder();
-    //query.append("INSERT INTO "+tableName+" ");
-//    query.append("INSERT INTO "+tableName+"(");
-//    for(int i=0;i<columns.length;i++) {
-//      if(i==columns.length-1) {
-//        query.append(columns[i]);
-//        break;
-//      }
-//      query.append(columns[i]+", ");
-//    }
-//    query.append(") ");
-    query.append("VALUES ");
-    for (int d = 0; d < data.length; d++) {
-      query.append("( ");
-      for (int i = 0; i < columns.length; i++) {
-        if (i == columns.length - 1) {
-          query.append("?");
-          break;
-        }
-        query.append("?,");
-      }
-      if (d == data.length - 1) {
-        query.append(" )");
-        break;
-      }
-      query.append(" ),\n");
-    }
-
-    //query.append(")");
-    PreparedStatement stmt = conn.prepareStatement(query.toString());
-    for (int i = 0; i < data.length; i++) {
-
-      for (int j = 0; j < columns.length; j++) {
-        stmt.setString(i + 1, data[i][j]);
-      }
-
     }
     return stmt;
   }
@@ -295,8 +206,11 @@ public class DocumentParser {
 
       String s_data = sentences[i];
       // parse s_data down into tokens, lemmas etc
+      assert tokenizer != null;
       String[] s_data_tokens = tokenizer.tokenize(s_data);
+      assert posTagger != null;
       String[] s_data_posTags = posTagger.tag(s_data_tokens);
+      assert lemmatizer != null;
       String[] s_data_lemmas = lemmatizer.lemmatize(s_data_tokens, s_data_posTags);
       assert s_data_tokens.length == s_data_posTags.length;
       assert s_data_tokens.length == s_data_lemmas.length;
@@ -309,7 +223,7 @@ public class DocumentParser {
         Lemma l = new Lemma(conn,s_data_lemmas[j]);
         Word w = new Word(conn,t.getId(), pos.getId(), l.getId(), 0);
 //        IndexValue idv = new IndexValue(s,w,j);
-        // todo: insertMany index values, they will never be matching
+
         _idvPrep this_idv = new _idvPrep(s, w, j);
         idvs.add(this_idv);
       }
@@ -326,42 +240,6 @@ public class DocumentParser {
 //    String token_statement = statementBuilder(t,data_tokens);
     return new ParsedDocument(document_data.getKey()
         , idvs.toArray(new _idvPrep[0]));
-  }
-
-  public static void NLPSolution(Connection conn,
-                                 Pair<Document,
-                                     String> document_data) {
-    // New algorithm that adds tokens one by one and links them with sentences
-    String[] sentences = parse_sentences(document_data.getValue());
-    // upsert all sentences with a chronological order
-    for (int i = 0; i < sentences.length; i++) {
-      Sentence s = new Sentence(conn,document_data.getKey().getId(), i);
-      String s_data = sentences[i];
-      // parse s_data down into tokens, lemmas etc
-      String[] s_data_tokens = tokenizer.tokenize(s_data);
-      String[] s_data_posTags = posTagger.tag(s_data_tokens);
-      String[] s_data_lemmas = lemmatizer.lemmatize(s_data_tokens, s_data_posTags);
-      String[] s_data_nerTags = new String[s_data_tokens.length];
-      for (NameFinderME nameFinder : nameFinders) {
-        // go through each name finder and extract its type
-        assert nameFinder != null;
-        Span[] names = nameFinder.find(s_data_tokens);
-        for (int ii = 0; ii < names.length; ii++) {
-          s_data_nerTags[ii] = names[ii].getType();
-        }
-      }
-      // now fill the words
-      for (int ii = 0; ii < s_data_tokens.length; ii++) {
-
-        //Token t = new Token(conn,StringEscape(s_data_tokens[ii]));
-        //Token t = new Token(conn,s_data_tokens[ii]);
-        //PartOfSpeech p = new PartOfSpeech(conn,s_data_posTags[ii]);
-        //Lemma l = new Lemma(conn,StringEscape(s_data_lemmas[ii]));
-        //NamedEntityTag net = new NamedEntityTag(conn,s_data_nerTags[ii]);
-        //Word w = new Word(conn,t,p,l,net);
-        //IndexValue iv = new IndexValue(conn,s,w,ii);
-      }
-    }
   }
 
   private static Object instanceOf(Detector detector) {

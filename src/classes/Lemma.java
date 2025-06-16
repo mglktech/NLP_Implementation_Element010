@@ -17,7 +17,7 @@ public class Lemma extends _data_class {
   public Lemma(Connection conn, int id) {
     super(conn,id,tableName);
   }// doesn't need column names, it's based on the _data_class
-  public static PreparedStatement createIndex(Connection conn) throws SQLException {
+  public PreparedStatement createIndex(Connection conn) throws SQLException {
     return conn.prepareStatement("""
     CREATE INDEX IF NOT EXISTS idx_lemma_data
             ON public.lemmas USING hash
@@ -25,7 +25,7 @@ public class Lemma extends _data_class {
             TABLESPACE pg_default;
 """);
   }
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
          CREATE TABLE IF NOT EXISTS lemmas (
         id SERIAL,

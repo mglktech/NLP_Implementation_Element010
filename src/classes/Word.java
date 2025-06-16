@@ -36,7 +36,7 @@ public class Word extends _id_class {
     this.nerTagId = Integer.parseInt(columnData[4]);
 
   }
-  public static PreparedStatement createTable(Connection conn) throws SQLException {
+  public PreparedStatement createTable(Connection conn) throws SQLException {
     return conn.prepareStatement("""
         CREATE TABLE IF NOT EXISTS words (
               id SERIAL,
