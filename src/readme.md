@@ -1,7 +1,7 @@
 # 010-2 Component Design and implementation report
-### SID: 2146756
+### SID: #######
 ### Mr Michael Kendall
-### CWA ID: 443950
+### CWA ID: ######
 
 ---
 
