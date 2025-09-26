@@ -1,8 +1,9 @@
-package classes;
+package classes.natural_language;
 
+import classes.base.Ui;
 import classes.jobs.SqlEnums;
 import classes.jobs.SqlStatements;
-import classes.jobs._id_class;
+import classes.base._id_class;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 

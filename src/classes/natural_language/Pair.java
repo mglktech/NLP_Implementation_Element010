@@ -1,4 +1,4 @@
-package classes;
+package classes.natural_language;
 
 import java.io.Serializable;
 

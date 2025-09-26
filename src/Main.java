@@ -1,5 +1,6 @@
-import classes.*;
+import classes.base.Ui;
 import classes.jobs.*;
+import classes.natural_language.*;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
@@ -30,7 +31,7 @@ public class Main {
     Ui.println(archive.getName() + " has " + contents.size() + " records");
     int max = contents.size();
     int count = 0;
-    List<ParsedDocument> parsedDocuments = new ArrayList<>();
+    List<Pair<Integer, IndexValue[]>> parsed_docs = new ArrayList<>();
     Ui.reprint(true);
     List<Duration> duration = new ArrayList<>();
     Duration timeTakenOfLastDocument = Duration.ZERO;
@@ -42,7 +43,8 @@ public class Main {
       String bar = ProgressBar.make((double) count / max, 20);
       Ui.print(bar + " Processing Tokens from " + pair.getKey().getPath() + "..." + " (parseTime: " + timeTakenOfLastDocument.toMillis() + "ms / " + avgTimeTaken.toMillis() + "ms avg / " + maxTimeTaken.toMillis() + "ms " + "max)) / " + SqlStatements.cacheSize() + " items");
       Instant time_start = Instant.now();
-      ParsedDocument result = DocumentParser.prepareSentences(db.conn, pair);
+      Pair<Integer,IndexValue[]> result =
+          DocumentParser.prepareSentences(db.conn, pair);
       Instant time_end = Instant.now();
       timeTakenOfLastDocument = Duration.between(time_start, time_end);
       duration.add(timeTakenOfLastDocument);
@@ -51,7 +53,7 @@ public class Main {
       if (timeTakenOfLastDocument.toMillis() > maxTimeTaken.toMillis()) {
         maxTimeTaken = timeTakenOfLastDocument;
       }
-      parsedDocuments.add(result);
+      parsed_docs.add(result);
       // the above creates a set of prepared statements to upsert all
       // necessary tokens, lemmas, postags and nertags.
 
@@ -267,9 +269,12 @@ public class Main {
     //new Experience(column_data[0]);
   }
   public static int getUserSelection(String[] selection) {
-    int chosenSelection = 0;
-    while(chosenSelection == 0) {
+    int chosenSelection = -1;
+    while(chosenSelection == -1) {
       chosenSelection = Ui.Menu(selection);
+      if(chosenSelection == 0) {
+        return 0;
+      }
     }
     return chosenSelection;
   }
@@ -278,10 +283,13 @@ public class Main {
     String[] options = {
         "find Document by id",
         "find Job Post by id",
-        "explain last search"
+        "explain last search",
+        "interface properties"
     };
     int userSelection =  Ui.Menu(options);
     switch(userSelection) {
+      case 0:
+        break;
       case 1:
         findCVById();
         break;

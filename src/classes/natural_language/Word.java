@@ -1,6 +1,6 @@
-package classes;
+package classes.natural_language;
 
-import classes.jobs._id_class;
+import classes.base._id_class;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

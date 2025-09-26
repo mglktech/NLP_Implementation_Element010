@@ -1,4 +1,4 @@
-package classes;
+package classes.natural_language;
 
 import classes.jobs.SqlStatements;
 import opennlp.tools.lemmatizer.LemmatizerME;
@@ -11,7 +11,6 @@ import opennlp.tools.sentdetect.SentenceDetectorME;
 import opennlp.tools.sentdetect.SentenceModel;
 import opennlp.tools.tokenize.TokenizerME;
 import opennlp.tools.tokenize.TokenizerModel;
-import opennlp.tools.util.Span;
 import org.apache.tika.config.TikaConfig;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
@@ -86,7 +85,7 @@ public class DocumentParser {
 //    return true;
 //  }
   public static PreparedStatement insertManyIndex(Connection conn,
-                                                  _idvPrep[] vals) throws SQLException {
+                                                  IndexValue[] vals) throws SQLException {
     // todo: use String.format() in appendages to query
     StringBuilder query = new StringBuilder();
     query.append("INSERT INTO " + IndexValue.tableName + "(");
@@ -118,7 +117,11 @@ public class DocumentParser {
     PreparedStatement stmt = conn.prepareStatement(query.toString());
     int count = 0;
     for (int i = 0; i < vals.length * IndexValue.columns.length; i += IndexValue.columns.length) {
-      int[] _values = vals[count].deconstruct();
+      //int[] _values = vals[count].deconstruct();
+      int[] _values = new int[IndexValue.columns.length];
+      _values[0] = vals[count].sentence_id;
+      _values[1] = vals[count].word_id;
+      _values[2] = vals[count].order;
       String[] valStr = new String[_values.length];
       for (int j = 0; j < _values.length; j++) {
         valStr[j] = String.valueOf(_values[j]);
@@ -167,6 +170,13 @@ public class DocumentParser {
     return documents;
   }
 
+  public static String parseContent(InputStream stream) throws TikaException, IOException, SAXException {
+    BodyContentHandler handler =
+        DocumentParser.getBodyContentHandler(stream);
+    return handler.toString();
+
+  }
+
   public static String[] parse_sentences(String docData) {
     assert sentenceDetector != null;
     return sentenceDetector.sentDetect(docData);
@@ -188,7 +198,7 @@ public class DocumentParser {
     return records;
     }
 
-  public static ParsedDocument prepareSentences(Connection conn,
+  public static Pair<Integer,IndexValue[]> prepareSentences(Connection conn,
                                                 Pair<Document,
                                                     String> document_data) {
 
@@ -198,10 +208,17 @@ public class DocumentParser {
     // from each Word from each Sentence from the Document data,
     // before being able to refer to them to create and deposit
     // the words, sentences, indexes, and document.
+
+    // todo: I don't want the program to be responsible for making this chain
+    //  of insert statements, if for any reason it crashes in the middle of
+    //  this process, we would have fragmented data in the form of partially
+    //  tokenized documents. Solution is to move all of this logic on to the
+    //  database using a Transaction.
+
     // 1. parse data string into sentences
     String[] sentences = parse_sentences(document_data.getValue());
     //List<r_Sentence> sentenceRecords = new ArrayList<>();
-    List<_idvPrep> idvs = new ArrayList<>();
+    List<IndexValue> indexes = new ArrayList<>();
     for (int i = 0; i < sentences.length; i++) {
 
       String s_data = sentences[i];
@@ -215,22 +232,21 @@ public class DocumentParser {
       assert s_data_tokens.length == s_data_posTags.length;
       assert s_data_tokens.length == s_data_lemmas.length;
       Sentence s = new Sentence(conn,document_data.getKey().getId(), i);
-      List<_idvPrep> indexValue_data = new ArrayList<>();
       for (int j = 0; j < s_data_tokens.length; j++) {
         // mint potentially new tokens
         Token t = new Token(conn,s_data_tokens[j]);
         PartOfSpeech pos = new PartOfSpeech(conn,s_data_posTags[j]);
         Lemma l = new Lemma(conn,s_data_lemmas[j]);
         Word w = new Word(conn,t.getId(), pos.getId(), l.getId(), 0);
-//        IndexValue idv = new IndexValue(s,w,j);
-
-        _idvPrep this_idv = new _idvPrep(s, w, j);
-        idvs.add(this_idv);
+        IndexValue idv = new IndexValue(conn,s.getId(),w.getId(),j);
+        indexes.add(idv);
       }
     }
     try {
+      // todo -> This prepared statement inserts All index values from the
+      //  document at once. Test its necessity and feasibility in plpgsql.
       PreparedStatement ps = insertManyIndex(conn,
-          idvs.toArray(new _idvPrep[0]));
+          indexes.toArray(new IndexValue[0]));
       SqlStatements.update(conn, ps.toString());
     } catch (SQLException e) {
       e.printStackTrace();
@@ -238,8 +254,8 @@ public class DocumentParser {
     // Now insertMany on the index values
 
 //    String token_statement = statementBuilder(t,data_tokens);
-    return new ParsedDocument(document_data.getKey()
-        , idvs.toArray(new _idvPrep[0]));
+    return new Pair<>(document_data.getKey().getId()
+        , indexes.toArray(new IndexValue[0]));
   }
 
   private static Object instanceOf(Detector detector) {

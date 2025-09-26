@@ -1,4 +1,4 @@
-package classes;
+package classes.natural_language;
 
 import classes.jobs.SqlEnums;
 import classes.jobs.SqlStatements;
@@ -22,6 +22,8 @@ public class PostgreSQL_JDBC {
     this.username = username;
     this.password = password;
   }
+
+
 
   private static void handleError(Exception e) {
     e.printStackTrace();

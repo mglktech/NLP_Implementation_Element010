@@ -1,12 +1,12 @@
-package classes;
+package classes.natural_language;
+
+import classes.base.Ui;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
-
-import static java.lang.Math.log10;
 
 class TableOfTables extends Hashtable<Integer,Hashtable<Integer,Double>> {
 

@@ -1,5 +1,7 @@
 package classes.jobs;
 
+import classes.base._id_class;
+
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;

@@ -1,5 +1,5 @@
-package classes;
-import classes.jobs._data_class;
+package classes.natural_language;
+import classes.base._data_class;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

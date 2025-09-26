@@ -1,13 +1,12 @@
-package classes.jobs;
+package classes.base;
 
-import classes.Pair;
-import classes.PostgreSQL_JDBC;
-import classes.Ui;
+import classes.jobs.SqlEnums;
+import classes.base.SQLInitializable;
+import classes.jobs.SqlStatements;
 
 import java.sql.*;
-import java.util.*;
 
-public abstract class _id_class implements SqlInitializable {
+public abstract class _id_class implements SQLInitializable {
   private int id;
   private Connection conn;
   private String tableName;

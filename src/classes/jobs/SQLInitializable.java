@@ -1,7 +1,10 @@
 package classes.jobs;
-import java.sql.*;
 
-interface SqlInitializable {
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public interface SQLInitializable {
   int getId();
 
   String getTableName();
@@ -12,5 +15,3 @@ interface SqlInitializable {
     return null;
   }
 }
-
-

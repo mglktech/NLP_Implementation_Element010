@@ -1,6 +1,6 @@
 package classes.jobs;
 
-import classes.Ui;
+import classes.base.Ui;
 
 import java.sql.*;
 import java.util.HashSet;

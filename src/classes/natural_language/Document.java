@@ -1,24 +1,8 @@
-package classes;
+package classes.natural_language;
 
-import classes.jobs._id_class;
+import classes.base._id_class;
 
 import java.sql.*;
-import java.util.*;
-
-
-
-
-
-
-record _idvPrep(Sentence s, Word w, int orderVal) {
-  public int[] deconstruct() {
-    int sid = s.getId();
-    int wid = w.getId();
-    return new int[]{s.getId(),
-        w.getId(),
-        orderVal};
-  }
-}
 
 
 public class Document extends _id_class {

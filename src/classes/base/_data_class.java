@@ -1,7 +1,7 @@
-package classes.jobs;
+package classes.base;
 
-import classes.PostgreSQL_JDBC;
-import classes.Ui;
+import classes.jobs.SqlEnums;
+import classes.jobs.SqlStatements;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
